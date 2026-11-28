@@ -2,7 +2,8 @@
 
 AddDefaultCharset UTF-8
 
-# Always use the secure address.
+# Always use the secure address. Rewriting needs symlink handling switched on, or the server answers 403.
+Options +SymLinksIfOwnerMatch
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
