@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /workroom.html
+
+Sitemap: https://rogatnev.art/sitemap.xml

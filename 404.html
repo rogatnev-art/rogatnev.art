@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<base href="https://rogatnev.art/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Страница не найдена · Мастерская Евгения Рогатнева</title>
+<meta name="description" content="Такой страницы нет. Перейдите в каталог или на главную.">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Мастерская Евгения Рогатнева">
+<meta property="og:title" content="Страница не найдена · Мастерская Евгения Рогатнева">
+<meta property="og:description" content="Такой страницы нет. Перейдите в каталог или на главную.">
+<meta property="og:url" content="https://rogatnev.art/">
+<meta property="og:image" content="https://rogatnev.art/images/interiors/hero-interior.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="yandex-verification" content="4fbc3b159202bb8f">
+<meta name="google-site-verification" content="XcoLsu0liZ9i6ylq565A3oe5aAMbnMVhQ-Yyj-rwRxU">
+<meta name="theme-color" content="#0c172b">
+<link rel="icon" href="images/brand/monogram.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/site-config.js"></script>
+<script src="js/catalog-data.js" defer></script>
+<script src="js/catalog.js" defer></script>
+<script src="js/dialogs.js" defer></script>
+<script src="js/request-form.js" defer></script>
+<script src="js/art-dialog.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script src="js/cookie-consent.js" defer></script>
+<script>
+// Addresses from the first days of the new site (/copies/, /series/<name>/) now end in .html.
+(() => {
+  const pages = ['copies', 'series', 'artist', 'privacy', 'consent', 'workroom', 'peterburgskie-paradnye', 'tikhiy-natyurmort', 'arkhitektura-sveta', 'gorodskaya-tishina', 'antichny-ornament'];
+  const name = location.pathname.match(/^\/(?:series\/)?([\w-]+)\/?$/)?.[1];
+  if (pages.includes(name)) location.replace(`/${name}.html${location.hash}`);
+})();
+</script>
+</head>
+<body>
+<script src="js/header.js"></script>
+<main class="paper">
+<div class="wrap not-found">
+  <h1>Страница не найдена</h1>
+  <p>Возможно, ссылка устарела: сайт мастерской обновился. Работы теперь собраны в двух разделах.</p>
+  <div class="actions"><a class="button ink" href="copies.html">Копии старых мастеров</a><a class="button outline" href="series.html">Современная живопись</a><a class="plain" href="index.html">На главную</a></div>
+</div>
+</main>
+<script src="js/footer.js"></script>
+</body>
+</html>
