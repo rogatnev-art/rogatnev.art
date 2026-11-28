@@ -183,9 +183,9 @@ dialog::backdrop { background: #071020d9; }
 .dialog-copy h2 { font-size: clamp(30px, 4vw, 47px); }
 .dialog-copy p { margin: 13px 0 19px; }
 .dialog-copy .art-counter { margin: 0 0 10px; color: #525b67; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
-.close { position: absolute; top: 6px; right: 8px; z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; background: var(--paper); border: 1px solid var(--rule); font-size: 26px; line-height: 1; }
+.close { position: absolute; top: 6px; right: 8px; z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; background: var(--paper); border: 0; border-radius: 50%; font-size: 26px; line-height: 1; }
 .close::after { content: ""; position: absolute; inset: -5px; }
-.close:hover { border-color: #8a6a2e; }
+.close:hover { background: #eee7d9; }
 form { display: grid; gap: 7px; }
 input, textarea, select { width: 100%; padding: 8px; border: 1px solid #8a8278; background: white; color: var(--ink); border-radius: 0; }
 form .button { justify-self: start; margin-top: 8px; }
@@ -197,6 +197,15 @@ form .button { justify-self: start; margin-top: 8px; }
 .request-field label, .request-contact legend { font-size: 14px; font-weight: 620; }
 .request-field label span { color: #555d66; font-weight: 400; }
 .request-field :is(input, select, textarea) { min-height: 42px; padding: 7px 10px; }
+/* The browser's own arrow sits flush against the border; this one has room around it and matches the text colour. */
+.request-field select {
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23202838' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
 .request-field textarea { resize: vertical; }
 .request-contact { min-width: 0; margin: 0; padding: 0; border: 0; }
 .request-contact legend { padding: 0; }
