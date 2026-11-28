@@ -171,8 +171,9 @@ dialog::backdrop { background: #071020d9; }
 @media (min-width: 621px) {
   /* Side by side: the dialog keeps one height whatever the work, the picture takes the height
      its column has, and a long text scrolls above the action bar. */
-  #art-dialog { height: min(90dvh, 700px); }
-  .dialog-art { height: 100%; max-height: none; overflow: hidden; }
+  #art-dialog { width: 94vw; max-width: 94vw; height: min(92dvh, 900px); }
+  /* The picture is what the dialog is opened for: it gets the larger share, the text keeps a readable column. */
+  .dialog-art { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); height: 100%; max-height: none; overflow: hidden; }
   .art-media { display: flex; flex-direction: column; min-height: 0; }
   .art-display { display: flex; flex: 1; min-height: 0; }
   .art-display .art-layers { flex: 1; aspect-ratio: auto; max-height: none; }
@@ -353,6 +354,8 @@ form .button { justify-self: start; margin-top: 8px; }
 .art-step--next { right: 8px; }
 @media (min-width: 1000px) {
   /* Wide screens: the arrows sit on the backdrop beside the dialog, centred on the viewport. */
+  /* Room is left on both sides for those arrows. */
+  #art-dialog { width: min(100vw - 168px, 1280px); max-width: none; }
   .art-display { position: static; }
   .art-step { border-color: #f2deba59; background: transparent; color: #f6e6c6; }
   .art-step:hover { border-color: var(--gold); background: #f2deba1a; }
