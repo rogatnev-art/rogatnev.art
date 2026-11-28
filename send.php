@@ -1,17 +1,15 @@
 <?php
 // Request form handler for rogatnev.art.
-// Accepts the form as JSON, mails the full request to the requests mailbox and a notice
-// without personal data to the public mailbox. Requests are neither stored nor logged.
+// Accepts the form as JSON and mails the request to the studio's mailbox.
+// Requests are neither stored nor logged.
 
 declare(strict_types=1);
 
 // ---------- configuration ----------
 
-// Receives the full request, contact included.
+// Receives the requests.
 const REQUESTS_MAILBOX = 'artrogatnev@mail.ru';
-// Receives only "a new request arrived", without any personal data.
-const NOTICE_MAILBOX = 'inventspb@gmail.com';
-// Sender of both letters: a mailbox on this hosting's domain with SPF and DKIM set up.
+// Sender of the letter: an address on this hosting's domain, which has SPF and DKIM set up.
 const MAIL_FROM = 'site@rogatnev.art';
 const MAIL_FROM_NAME = 'Rogatnev Art';
 const MAIL_SUBJECT = 'Новая заявка Rogatnev Art';
@@ -255,9 +253,5 @@ $letter = str_replace("\n", "\r\n", implode("\n", $lines));
 if (!send_mail(REQUESTS_MAILBOX, $letter, $replyTo)) {
     error_log('rogatnev.art form: the request letter was not accepted for delivery');
     respond(500, 'send_failed');
-}
-// The request itself is delivered; a lost notice must not make the visitor send it twice.
-if (!send_mail(NOTICE_MAILBOX, 'Поступила новая заявка.')) {
-    error_log('rogatnev.art form: the notice letter was not accepted for delivery');
 }
 respond(200);

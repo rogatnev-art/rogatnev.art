@@ -12,8 +12,8 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Show the site's own page for missing addresses.
 ErrorDocument 404 /404.html
 
-# The form handler is served from form.rogatnev.art; these folders are not part of the site.
-RedirectMatch 404 ^/(server|tools)/
+# Helper scripts for the owner, not part of the site.
+RedirectMatch 404 ^/tools/
 
 # Addresses of the old WordPress site lead to the matching painting in the new catalog.
 RedirectMatch 301 "^/gallery/art-copy-of-the-original-painting-casti-connubii-50х40-sm/?$" "/copies.html#casti-connubii"
