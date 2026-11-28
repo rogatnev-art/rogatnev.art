@@ -72,10 +72,11 @@ h1 i { color: #d7b777; font-weight: 400; }
 .hero-stage { position: relative; touch-action: pan-y pinch-zoom; }
 .hero-slides { position: relative; isolation: isolate; aspect-ratio: 1672 / 941; overflow: hidden; background: #1a2639; }
 .hero-slides > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-/* Set by hero-carousel.js: slides are stacked, the current one fades in over the previous. */
-.is-enhanced .hero-slides > img { visibility: hidden; -webkit-user-drag: none; user-select: none; }
-.is-enhanced .hero-slides > .is-shown { visibility: visible; }
-.is-enhanced .hero-slides > .is-current { z-index: 1; }
+/* Set by hero-carousel.js: slides are stacked; the active one fades in over the previous, which stays opaque beneath it. */
+.is-enhanced .hero-slides > img { opacity: 0; transition: opacity .7s cubic-bezier(.22, .61, .36, 1); -webkit-user-drag: none; user-select: none; }
+.is-enhanced .hero-slides > .is-previous { opacity: 1; transition: none; }
+.is-enhanced .hero-slides > .is-active { opacity: 1; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .is-enhanced .hero-slides > img { transition: none; } }
 .hero-arrow, .art-step { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 1px solid #f2deba59; border-radius: 50%; background: #0c172b99; color: #f6e6c6; }
 .hero-arrow svg, .art-step svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .hero-arrow:hover, .art-step:hover { background: #0c172bd9; border-color: var(--gold); }
@@ -99,7 +100,7 @@ h1 i { color: #d7b777; font-weight: 400; }
 .hero-dot-track { stroke: #c9a46347; stroke-width: 1; opacity: 0; }
 .hero-dot-progress { stroke-width: 1.25; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .is-playing .hero-slide-picker button[aria-pressed="true"] .hero-dot-track { opacity: 1; }
-.hero-carousel-controls .hero-rotation { display: inline-flex; gap: 8px; padding-inline: 8px; color: #f2deba; font-size: 13px; white-space: nowrap; }
+.hero-carousel-controls .hero-rotation { width: 44px; color: #f2deba; }
 .hero-rotation-icon { width: 8px; height: 9px; border-inline: 2px solid currentColor; }
 .hero-rotation.is-paused .hero-rotation-icon { height: 0; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; }
 figcaption { margin-top: 12px; font-size: 13px; color: #525b67; }
@@ -216,8 +217,6 @@ form .button { justify-self: start; margin-top: 8px; }
   .art-grid, .order-grid { grid-template-columns: minmax(0, 1fr); }
   .art-image { aspect-ratio: 1.04; }
   .dialog-copy { padding: 27px 20px; }
-  .hero-rotation-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .hero-carousel-controls .hero-rotation { padding-inline: 0; }
 }
 @media (max-width: 410px) {
   /* Three labels do not fit on one line at 13px: the long one breaks into two lines instead of a second row. */

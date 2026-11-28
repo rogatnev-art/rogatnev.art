@@ -1,3 +1,7 @@
+// Home page slider. Photos crossfade and advance on their own; picking a slide by hand
+// (dots, arrows, swipe, arrow keys) shows it and restarts the countdown without stopping the show.
+// The countdown waits while the pointer is over the picture, while keyboard focus is inside,
+// and while the slider is off screen. The pause button stops it until pressed again.
 (() => {
   const carousel = document.querySelector('[data-hero-carousel]');
   if (!carousel) return;
@@ -6,143 +10,89 @@
   const arrows = Array.from(carousel.querySelectorAll('[data-hero-step]'));
   const stage = carousel.querySelector('[data-hero-stage]');
   const controls = carousel.querySelector('[data-hero-controls]');
-  const rotation = carousel.querySelector('[data-hero-rotation]');
-  const rotationLabel = carousel.querySelector('[data-hero-rotation-label]');
+  const toggle = carousel.querySelector('[data-hero-rotation]');
   const status = carousel.querySelector('[data-hero-status]');
-  if (slides.length < 2 || dots.length !== slides.length || !stage || !controls || !rotation) return;
+  if (slides.length < 2 || dots.length !== slides.length || !stage || !controls || !toggle) return;
 
-  const INTERVAL = 7000;
-  const FADE = 600;
-  const DECODE_LIMIT = 1500;
+  const INTERVAL = 6000;
   const SWIPE_DISTANCE = 40;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const canAnimate = typeof stage.animate === 'function';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canCount = typeof toggle.animate === 'function';
 
-  let current = 0; // slide on screen
-  let target = 0; // latest requested slide, may still be decoding
-  let requests = 0;
-  let fade = null;
-  let progress = null; // animation on the active dot; doubles as the autoplay timer
-  let paused = reducedMotion.matches || !canAnimate;
-  let forced = false; // the visitor pressed play: hover and focus no longer hold the rotation
-  let hovered = false;
-  let focused = false;
-  let inView = true;
+  let current = 0;
+  let stopped = reducedMotion || !canCount;
+  let countdown = null; // fills the ring on the active dot; when it ends, the next slide shows
+  const holds = new Set();
   let swipeStart = null;
 
-  function settle() {
-    if (fade) fade.cancel();
-    fade = null;
-    slides.forEach((slide, index) => slide.classList.toggle('is-shown', index === current));
-  }
-
-  function activate(index) {
-    if (index !== current) {
-      settle();
-      // The previous slide stays visible underneath until the new one is opaque.
-      slides[current].classList.remove('is-current');
-      current = index;
-      slides[current].classList.add('is-shown', 'is-current');
-      if (canAnimate && !reducedMotion.matches) {
-        fade = slides[current].animate({ opacity: [0, 1] }, { duration: FADE, easing: 'cubic-bezier(.22, .61, .36, 1)' });
-        fade.onfinish = settle;
-      } else {
-        settle();
-      }
-    }
-    syncRotation();
-  }
-
   function show(index, byVisitor) {
-    target = (index + slides.length) % slides.length;
-    const request = ++requests;
-    const slide = slides[target];
-    dots.forEach((dot, position) => dot.setAttribute('aria-pressed', String(position === target)));
-    stopProgress();
-    if (byVisitor && status) status.textContent = `Картина ${target + 1} из ${slides.length}: ${slide.alt}`;
-    whenDecoded(slide).then(() => {
-      if (request === requests) activate(target);
-    });
-  }
-
-  // Wait for the picture so the fade never reveals a half-painted slide,
-  // but not forever: decode() can stall on a slow connection.
-  function whenDecoded(slide) {
-    if (typeof slide.decode !== 'function') return Promise.resolve();
-    return Promise.race([
-      slide.decode().catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, DECODE_LIMIT)),
-    ]);
-  }
-
-  function stopProgress() {
-    if (!progress) return;
-    progress.onfinish = null;
-    progress.cancel();
-    progress = null;
-  }
-
-  function shouldRun() {
-    return !document.hidden && inView && (forced || (!hovered && !focused));
-  }
-
-  function syncRotation() {
-    if (paused || target !== current) {
-      stopProgress();
-      return;
+    const next = (index + slides.length) % slides.length;
+    if (next !== current) {
+      // The outgoing photo stays opaque underneath while the new one fades in over it.
+      slides.forEach(slide => slide.classList.remove('is-previous'));
+      slides[current].classList.replace('is-active', 'is-previous');
+      slides[next].classList.add('is-active');
+      dots[current].setAttribute('aria-pressed', 'false');
+      dots[next].setAttribute('aria-pressed', 'true');
+      current = next;
+      if (byVisitor && status) status.textContent = `Картина ${current + 1} из ${slides.length}: ${slides[current].alt}`;
     }
-    if (!progress) {
-      const ring = dots[current].querySelector('[data-hero-progress]');
-      progress = ring.animate({ strokeDashoffset: [1, 0] }, { duration: INTERVAL, fill: 'forwards' });
-      progress.onfinish = () => show(current + 1, false);
+    restartCountdown();
+  }
+
+  function restartCountdown() {
+    if (countdown) {
+      countdown.onfinish = null;
+      countdown.cancel();
+      countdown = null;
     }
-    if (shouldRun()) progress.play();
-    else progress.pause();
+    if (stopped) return;
+    const ring = dots[current].querySelector('[data-hero-progress]');
+    countdown = ring.animate({ strokeDashoffset: [1, 0] }, { duration: INTERVAL });
+    countdown.onfinish = () => show(current + 1, false);
+    if (holds.size) countdown.pause();
   }
 
-  function setPaused(value, byVisitor) {
-    paused = value;
-    forced = Boolean(byVisitor) && !value;
-    rotation.classList.toggle('is-paused', paused);
-    rotationLabel.textContent = paused ? 'Продолжить' : 'Пауза';
-    carousel.classList.toggle('is-playing', !paused);
-    syncRotation();
+  function hold(reason, active) {
+    if (active) holds.add(reason);
+    else holds.delete(reason);
+    if (!countdown) return;
+    if (holds.size) countdown.pause();
+    else countdown.play();
   }
 
-  // Choosing a picture by hand stops the rotation so it does not slide away.
-  function pick(index) {
-    show(index, true);
-    setPaused(true, true);
+  function setStopped(value) {
+    stopped = value;
+    toggle.classList.toggle('is-paused', stopped);
+    toggle.setAttribute('aria-label', stopped ? 'Запустить показ картин' : 'Остановить показ картин');
+    carousel.classList.toggle('is-playing', !stopped);
+    restartCountdown();
   }
 
-  dots.forEach((dot, index) => dot.addEventListener('click', () => pick(index)));
-  arrows.forEach(arrow => arrow.addEventListener('click', () => pick(target + Number(arrow.dataset.heroStep))));
-  rotation.addEventListener('click', () => setPaused(!paused, true));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => show(index, true)));
+  arrows.forEach(arrow => arrow.addEventListener('click', () => show(current + Number(arrow.dataset.heroStep), true)));
+  toggle.addEventListener('click', () => setStopped(!stopped));
 
   carousel.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    pick(target + (event.key === 'ArrowRight' ? 1 : -1));
+    show(current + (event.key === 'ArrowRight' ? 1 : -1), true);
   });
 
   stage.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    hovered = true;
-    syncRotation();
+    if (event.pointerType === 'mouse') hold('hover', true);
   });
-  stage.addEventListener('pointerleave', () => {
-    hovered = false;
-    syncRotation();
-  });
-  carousel.addEventListener('focusin', () => {
-    focused = Boolean(carousel.querySelector(':focus-visible'));
-    syncRotation();
-  });
-  carousel.addEventListener('focusout', () => {
-    focused = false;
-    syncRotation();
-  });
+  stage.addEventListener('pointerleave', () => hold('hover', false));
+  // A mouse click leaves focus on the button without :focus-visible; only keyboard focus holds.
+  carousel.addEventListener('focusin', () => hold('focus', Boolean(carousel.querySelector(':focus-visible'))));
+  carousel.addEventListener('focusout', () => hold('focus', false));
+  document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      hold('offscreen', !entries[entries.length - 1].isIntersecting);
+    }, { threshold: 0.25 }).observe(stage);
+  }
 
   stage.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' || !event.isPrimary) return;
@@ -154,36 +104,23 @@
     const dy = event.clientY - swipeStart.y;
     swipeStart = null;
     if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    pick(target + (dx < 0 ? 1 : -1));
+    show(current + (dx < 0 ? 1 : -1), true);
   });
   stage.addEventListener('pointercancel', () => {
     swipeStart = null;
   });
 
-  document.addEventListener('visibilitychange', syncRotation);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      inView = entries[entries.length - 1].isIntersecting;
-      syncRotation();
-    }, { threshold: 0.25 }).observe(stage);
-  }
-  if (reducedMotion.addEventListener) {
-    reducedMotion.addEventListener('change', () => {
-      rotation.hidden = reducedMotion.matches || !canAnimate;
-      if (reducedMotion.matches) setPaused(true, false);
-    });
-  }
-
-  slides[0].classList.add('is-shown', 'is-current');
-  carousel.classList.add('is-enhanced');
-  slides.forEach(slide => {
+  slides.forEach((slide, index) => {
     slide.hidden = false;
     slide.draggable = false;
+    slide.classList.toggle('is-active', index === 0);
   });
   arrows.forEach(arrow => {
     arrow.hidden = false;
   });
+  carousel.classList.add('is-enhanced');
   controls.hidden = false;
-  rotation.hidden = paused;
-  setPaused(paused, false);
+  // With reduced motion, or without the animation API, the show never runs, so there is nothing to pause.
+  toggle.hidden = stopped;
+  setStopped(stopped);
 })();
