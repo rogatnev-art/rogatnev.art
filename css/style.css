@@ -125,7 +125,7 @@ figcaption { margin-top: 12px; font-size: 13px; color: #525b67; }
 .art-card-title { font-size: clamp(24px, 2.5vw, 38px); line-height: 1.1; letter-spacing: -.025em; }
 .art-card p { color: #525b67; margin-top: 7px; font-size: 14px; }
 .art-card .plain { margin-top: 10px; }
-.gallery-link { display: inline-block; margin-top: 27px; }
+.gallery-link { margin-top: 27px; }
 .modern { border-top: 1px solid var(--rule); }
 .modern .art-image { background: #e8e1d5; }
 .fitting { background: #eae3d6; }
