@@ -8,15 +8,21 @@
   --rule: #d9cfc0;
   --serif: "Iowan Old Style", "Baskerville", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  /* Space above and below every section of a page; one value keeps the rhythm the same everywhere. */
+  --section: clamp(56px, 8vw, 108px);
   --ease-out: cubic-bezier(.22, .61, .36, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+/* Navy behind everything: it shows beside the page on a phone held sideways (next to the camera cutout),
+   past the ends of the page when it is pulled further than it scrolls, and in the browser's own bars.
+   Phones must not enlarge the text on their own when turned. */
+html { scroll-behavior: smooth; scrollbar-gutter: stable; background: var(--navy); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* The page behind an open dialog does not scroll; the reserved gutter keeps it from shifting sideways. */
 html:has(dialog[open]) { overflow: hidden; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 var(--sans); }
+body { margin: 0; background: var(--navy); color: var(--ink); font: 16px/1.65 var(--sans); }
+main { background: var(--paper); }
 img { display: block; max-width: 100%; height: auto; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; }
@@ -108,7 +114,7 @@ h1 i { color: #d7b777; font-weight: 400; }
 .hero-rotation-icon { width: 8px; height: 9px; border-inline: 2px solid currentColor; }
 .hero-rotation.is-paused .hero-rotation-icon { height: 0; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; }
 figcaption { margin-top: 12px; font-size: 13px; color: #525b67; }
-.collection { padding-block: clamp(56px, 8vw, 108px); }
+.collection { padding-block: var(--section); }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 35px; }
 .section-heading p, .split p, .order p { margin-top: 16px; max-width: 48ch; }
 .section-heading .plain { white-space: nowrap; }
@@ -123,10 +129,10 @@ figcaption { margin-top: 12px; font-size: 13px; color: #525b67; }
 .modern { border-top: 1px solid var(--rule); }
 .modern .art-image { background: #e8e1d5; }
 .fitting { background: #eae3d6; }
-.split { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(30px, 8vw, 120px); align-items: center; padding-block: clamp(55px, 8vw, 115px); }
+.split { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(30px, 8vw, 120px); align-items: center; padding-block: var(--section); }
 .split .button, .split .plain { display: inline-flex; margin-top: 23px; }
 .room img { width: 100%; }
-.order { padding-block: clamp(55px, 8vw, 104px); }
+.order { padding-block: var(--section); }
 .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 6vw, 100px); margin-top: 33px; }
 .order-grid > div { padding-top: 24px; border-top: 1px solid var(--rule); }
 .order .button { margin-top: 22px; }
@@ -141,7 +147,7 @@ details p { padding-bottom: 15px; }
 :is(.faq, .catalog-variants) summary::-webkit-details-marker { display: none; }
 :is(.faq, .catalog-variants) summary::after { content: "+"; flex: 0 0 auto; width: 24px; color: #8a6a2e; font: 300 26px/1 var(--sans); text-align: center; }
 :is(.faq, .catalog-variants) details[open] > summary::after, .catalog-variants[open] > summary::after { transform: rotate(45deg); }
-.contact-inner { text-align: center; padding-block: clamp(55px, 8vw, 100px); }
+.contact-inner { text-align: center; padding-block: var(--section); }
 .footer-mark { margin: 0 auto 18px; }
 .workroom-entry { display: block; width: fit-content; margin: 0 auto 18px; }
 .workroom-entry .footer-mark { margin: 0; }
@@ -162,12 +168,6 @@ dialog::backdrop { background: #071020d9; }
 .art-text { padding: 36px 28px 20px; }
 .art-actions { padding: 14px 28px 16px; border-top: 1px solid var(--rule); background: var(--paper); }
 .art-actions .button { min-height: 46px; }
-/* The counter and the copy-link control share the first line; what the control reports appears under it. */
-.art-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 10px; padding-right: 24px; }
-.dialog-copy .art-meta .art-counter { margin: 0; }
-.art-meta .plain { margin-left: auto; font-size: 13px; }
-.dialog-copy .art-share-note { margin: 0 0 10px; color: #414f62; font-size: 14px; }
-.art-share-link { min-height: 40px; margin-bottom: 14px; font-size: 14px; }
 @media (min-width: 621px) {
   /* Side by side: the dialog keeps one height whatever the work, the picture takes the height
      its column has, and a long text scrolls above the action bar. */
@@ -250,6 +250,9 @@ form .button { justify-self: start; margin-top: 8px; }
   .section-heading { display: block; }
   .section-heading .plain { display: inline-block; margin-top: 14px; white-space: normal; }
   .art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 27px; }
+  /* The home page shows three works per section: in two columns the third would sit alone in its row. */
+  :where(.collection) .art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; }
+  :where(.collection) .art-card :is(h3, .art-card-title) { font-size: 20px; }
   .art-card :is(h3, .art-card-title) { font-size: 24px; }
   .fitting .room { order: 2; }
 }
@@ -282,7 +285,7 @@ form .button { justify-self: start; margin-top: 8px; }
 
 .section-heading .button { flex-shrink: 0; }
 .art-card a.plain { display: inline-block; }
-.catalog-content { padding-block: 24px clamp(58px, 8vw, 108px); }
+.catalog-content { padding-block: 24px var(--section); }
 .breadcrumbs { display: flex; flex-wrap: wrap; gap: 8px; color: #525b67; font-size: 14px; }
 .breadcrumbs a { text-decoration: underline; text-underline-offset: 3px; }
 .catalog-intro { margin-block: 37px 39px; }
@@ -361,7 +364,6 @@ form .button { justify-self: start; margin-top: 8px; }
   .art-layers { aspect-ratio: 1; max-height: 46dvh; }
   #art-dialog { width: 94vw; max-width: 94vw; }
   .art-text { padding: 18px 18px 16px; }
-  .art-meta { padding-right: 0; }
   .art-actions { position: sticky; bottom: 0; z-index: 2; padding: 10px 18px 12px; }
   /* On a phone an unused caption line is not worth the room it holds. */
   .art-caption.is-idle { display: none; }
@@ -443,7 +445,7 @@ form .button { justify-self: start; margin-top: 8px; }
   grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   align-items: center;
   gap: clamp(25px, 6vw, 102px);
-  padding-block: clamp(46px, 7vw, 90px);
+  padding-block: var(--section);
 }
 .artist-teaser h2 { margin-top: 11px; }
 .artist-teaser-copy { max-width: 43ch; color: #e7dece; }
@@ -460,7 +462,8 @@ form .button { justify-self: start; margin-top: 8px; }
   grid-template-columns: minmax(225px, .32fr) minmax(0, .68fr);
   align-items: start;
   gap: clamp(25px, 5vw, 85px);
-  padding-block: clamp(37px, 6vw, 84px);
+  /* These sections follow one another on the same paper, so each takes less than a full section's space. */
+  padding-block: calc(var(--section) * .75);
 }
 .artist-editorial h2 {
   font-size: clamp(32px, 4vw, 58px);
@@ -641,7 +644,7 @@ form .button { justify-self: start; margin-top: 8px; }
 .request-direct a { white-space: nowrap; text-underline-offset: 3px; }
 
 /* Standalone text pages: 404 and legal. */
-.not-found, .legal { padding-block: clamp(48px, 8vw, 110px); }
+.not-found, .legal { padding-block: var(--section); }
 .not-found h1 { font-size: clamp(38px, 5.5vw, 76px); line-height: 1; letter-spacing: -.045em; max-width: 18ch; }
 .not-found p { margin-top: 18px; max-width: 52ch; }
 .legal h1 { max-width: 20ch; font-size: clamp(34px, 4.6vw, 62px); line-height: 1.04; letter-spacing: -.04em; overflow-wrap: break-word; }
@@ -767,7 +770,7 @@ form .button { justify-self: start; margin-top: 8px; }
 /* While the cookie notice is on the screen nothing that takes focus hides under it,
    and the footer's contacts can be scrolled clear of it. --cookie-space is set in dialogs.js. */
 html { scroll-padding-bottom: var(--cookie-space, 0px); }
-footer .contact-inner { padding-bottom: calc(clamp(55px, 8vw, 100px) + var(--cookie-space, 0px)); }
+footer .contact-inner { padding-bottom: calc(var(--section) + var(--cookie-space, 0px)); }
 .cookie-short { display: none; }
 @media (max-width: 640px) {
   .cookie-banner:not([hidden]) { inset: auto 8px 8px; gap: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.4; }

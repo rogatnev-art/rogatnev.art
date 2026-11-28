@@ -241,9 +241,6 @@ const artDialog = (() => {
   const artworkNote = art.querySelector('#art-note');
   const diplomas = art.querySelector('#art-diplomas');
   const action = art.querySelector('#art-action');
-  const share = art.querySelector('#art-share');
-  const shareNote = art.querySelector('#art-share-note');
-  const shareLink = art.querySelector('#art-share-link');
   const status = art.querySelector('#art-status');
 
   const LAYER_FADE = 320; // matches the .art-layer transition in motion.css
@@ -349,7 +346,6 @@ const artDialog = (() => {
     caption.textContent = frame
       ? 'Визуализация с рамой с фотографии · Масштаб ориентировочный'
       : (placement ? 'Визуализация в интерьере · Условная рама' : 'Визуализация в интерьере');
-    hideShareNote();
     syncArtAddress();
     const key = `${work.id}/${currentView}`;
     if (key === shown) return;
@@ -410,51 +406,6 @@ const artDialog = (() => {
   function markScrollable() {
     if (text.scrollHeight > text.clientHeight + 1) text.tabIndex = 0;
     else text.removeAttribute('tabindex');
-  }
-
-  function hideShareNote() {
-    shareNote.hidden = true;
-    shareLink.hidden = true;
-  }
-
-  // The address of the open work without the page's own #anchor.
-  function link() {
-    const url = artAddress();
-    url.hash = '';
-    return url.href;
-  }
-
-  async function copyLink() {
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(link());
-      copied = true;
-    } catch {
-      // No clipboard access (an old browser, a page opened from disk): try the old way,
-      // and if that fails too leave the address selected for the visitor to copy.
-      shareLink.value = link();
-      shareLink.hidden = false;
-      shareLink.select();
-      try {
-        copied = document.execCommand('copy');
-      } catch {
-        copied = false;
-      }
-      if (copied) {
-        shareLink.hidden = true;
-        share.focus();
-      }
-    }
-    const message = copied
-      ? 'Ссылка на эту работу скопирована.'
-      : 'Скопировать не получилось: ссылка выделена, скопируйте её вручную.';
-    shareNote.textContent = message;
-    shareNote.hidden = false;
-    // Emptied first, so that a second press is announced again.
-    status.textContent = '';
-    setTimeout(() => {
-      status.textContent = message;
-    }, 50);
   }
 
   function showWork(work, view) {
@@ -524,7 +475,6 @@ const artDialog = (() => {
   framedView.addEventListener('click', () => showView('frame'));
   interiorView.addEventListener('click', () => showView('interior'));
   steps.forEach(button => button.addEventListener('click', () => step(Number(button.dataset.artStep))));
-  share.addEventListener('click', copyLink);
   art.addEventListener('close', syncArtAddress);
   window.addEventListener('resize', () => {
     if (art.open) markScrollable();
@@ -569,7 +519,6 @@ const artDialog = (() => {
       if (art.open) art.close();
     },
     current: () => (art.open && selectedWork ? { id: selectedWork.id, view: currentView } : null),
-    link,
   };
 })();
 

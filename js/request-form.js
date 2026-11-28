@@ -97,6 +97,13 @@ function formatPhone(value) {
 // Shapes the number while it is typed: only digits get in, +7 is put in front on its own,
 // and the digits fall into +7 921 123-45-67. A number of another country starts with + and its code.
 function maskPhone(value) {
+  // A number typed or pasted around the ready "+7 " leaves that prefix stranded beside it: on its own
+  // it means nothing, so it goes. Of two real numbers the later one wins: it was pasted over the first.
+  const parts = value.split(/(?=\+)/);
+  if (parts.length > 1) {
+    const real = parts.filter(part => !/^\+7?\s*$/.test(part));
+    value = (real.length ? real : parts).at(-1);
+  }
   const digits = value.replace(/\D/g, '');
   const typedPlus = value.trimStart().startsWith('+');
   if (typedPlus && digits && digits[0] !== '7') return `+${digits.slice(0, 15)}`;
@@ -107,6 +114,9 @@ function maskPhone(value) {
   let national = !whole && /^[78]/.test(digits) ? digits.slice(1) : digits;
   // "8 9…" typed after the ready +7: no code in Russia starts with 79 or 89, so that digit is the old prefix.
   if (/^[78]9/.test(national)) national = national.slice(1);
+  // "8 495…" or "8 812…" typed after the ready +7: the eleventh digit shows that the first one was the old prefix.
+  // Codes do not start with 0, 1, 2 or 5, so before those the first digit stays: the extra digit is a slip at the end.
+  if (national.length === 11 && /^[78][346789]/.test(national)) national = national.slice(1);
   national = national.slice(0, 10);
   let text = '+7';
   if (national.length) text += ` ${national.slice(0, 3)}`;
@@ -130,6 +140,9 @@ function phoneError(value) {
   if (text.startsWith('+')) {
     if (/^(7|89)/.test(digits) && count !== 11) {
       return `${count < 11 ? 'Не хватает цифр' : 'Лишние цифры'}: после кода страны их должно быть 10, сейчас ${count - 1}.`;
+    }
+    if (/^7[0125]/.test(digits)) {
+      return `После +7 идёт код оператора или города, а он не начинается с ${digits[1]}. Проверьте первые цифры номера.`;
     }
     if (count < 7) return `Номер слишком короткий: ${counted} вместе с кодом страны. Проверьте, все ли на месте.`;
     return count > 15 ? tooLong : '';
@@ -491,6 +504,18 @@ requestEdit.addEventListener('click', () => {
   intent.focus();
 });
 
+// The "+7 " in front of a Russian number. Typed digits always land after it,
+// and the delete keys leave it alone while the rest of the number is there.
+function phonePrefixLength() {
+  return /^\+7 ?/.exec(phone.value)?.[0].length ?? 0;
+}
+
+// Makes an edit by hand and lets the usual listeners run: the mask and the clearing of an error.
+function editPhone(text, start, end) {
+  phone.setRangeText(text, start, end, 'end');
+  phone.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 phone.addEventListener('input', () => {
   const before = phone.value;
   const caret = phone.selectionStart ?? before.length;
@@ -506,13 +531,67 @@ phone.addEventListener('input', () => {
   phone.setSelectionRange(position, position);
 });
 
-// Backspace next to a space or a dash would only remove that sign, and the mask would put it back.
-phone.addEventListener('keydown', event => {
-  if (event.key !== 'Backspace' || phone.selectionStart !== phone.selectionEnd) return;
+// Edits the mask would otherwise undo or spoil are made by hand. This listens to the edit itself
+// rather than to keys, so it also works with phone keyboards, which do not report which key was pressed.
+phone.addEventListener('beforeinput', event => {
+  const { value } = phone;
   const caret = phone.selectionStart;
-  let start = caret;
-  while (start > 0 && /\D/.test(phone.value[start - 1])) start -= 1;
-  if (start < caret && start > 0) phone.setSelectionRange(start - 1, caret);
+  if (caret === null) return;
+  // A whole number pasted with its + replaces what is in the field, wherever the caret is.
+  if (event.data && /\+\s*\d/.test(event.data)) {
+    event.preventDefault();
+    editPhone(event.data, 0, value.length);
+    return;
+  }
+  if (caret !== phone.selectionEnd) return;
+  const prefix = phonePrefixLength();
+  const numberFollows = value.length > prefix;
+
+  // The mask puts spaces and dashes back, so deleting next to one has to reach the digit behind it;
+  // and the +7 is not eaten while the rest of the number is there.
+  if (event.inputType === 'deleteContentBackward') {
+    if (prefix && caret <= prefix) {
+      if (numberFollows) event.preventDefault();
+      return;
+    }
+    let start = caret;
+    while (start > 0 && /\D/.test(value[start - 1])) start -= 1;
+    if (start < caret && start > 0) {
+      event.preventDefault();
+      editPhone('', start - 1, caret);
+    }
+    return;
+  }
+  if (event.inputType === 'deleteContentForward') {
+    if (prefix && caret < prefix) {
+      if (numberFollows) {
+        event.preventDefault();
+        phone.setSelectionRange(prefix, prefix);
+      }
+      return;
+    }
+    let end = caret;
+    while (end < value.length && /\D/.test(value[end])) end += 1;
+    if (end > caret && end < value.length) {
+      event.preventDefault();
+      editPhone('', caret, end + 1);
+    }
+    return;
+  }
+
+  if (!prefix || caret >= prefix || !event.data) return;
+  // The caret is inside "+7 ". With nothing after the prefix, what is typed or pasted starts the number
+  // afresh: a plus begins a number of another country, digits get their +7 back from the mask.
+  if (!numberFollows) {
+    event.preventDefault();
+    editPhone(event.data, 0, value.length);
+    return;
+  }
+  // With a number there, digits would land in the country code, so they go right after it.
+  if (/\d/.test(event.data)) {
+    event.preventDefault();
+    editPhone(event.data.replace(/\D/g, ''), prefix, prefix);
+  }
 });
 
 phone.addEventListener('focus', () => {

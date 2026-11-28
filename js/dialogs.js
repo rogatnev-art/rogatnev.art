@@ -19,9 +19,7 @@ document.body.insertAdjacentHTML('beforeend', `
     </div>
     <div class="dialog-copy" id="art-copy">
       <div class="art-text" id="art-text" role="group" aria-labelledby="art-title">
-        <div class="art-meta"><p id="art-counter" class="art-counter" hidden></p><button class="plain" id="art-share" type="button">Скопировать ссылку</button></div>
-        <p id="art-share-note" class="art-share-note" hidden></p>
-        <input id="art-share-link" class="art-share-link" type="text" readonly aria-label="Ссылка на эту работу" hidden>
+        <p id="art-counter" class="art-counter" hidden></p>
         <h2 id="art-title"></h2><p id="art-info" class="art-details"></p><dl id="art-attribution" class="art-attribution" hidden></dl><p id="art-note" class="art-note" hidden></p><div id="art-diplomas" class="art-diplomas" hidden></div>
       </div>
       <div class="art-actions"><button class="button ink" id="art-action" data-request="purchase"></button></div>

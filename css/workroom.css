@@ -1,3 +1,5 @@
+/* This page has no footer and its content sits in a narrow column, so the whole page is paper. */
+body { background: var(--paper); }
 .workroom-header { border-bottom: 1px solid #b89b6748; }
 .workroom-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 85px; padding-block: 12px; }
 .workroom-header-inner .plain { flex-shrink: 0; }
