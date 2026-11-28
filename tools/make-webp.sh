@@ -11,9 +11,9 @@ find images -type f \( -name '*.jpg' -o -name '*.jpeg' \) | while read -r photo;
     copy="${photo%.*}-$target.webp"
     [ -f "$copy" ] && continue
     if [ "$width" -gt "$target" ]; then
-      cwebp -quiet -q 78 -resize "$target" 0 "$photo" -o "$copy"
+      cwebp -quiet -q 70 -m 6 -resize "$target" 0 "$photo" -o "$copy"
     else
-      cwebp -quiet -q 78 "$photo" -o "$copy"
+      cwebp -quiet -q 70 -m 6 "$photo" -o "$copy"
     fi
     echo "made $copy"
   done
