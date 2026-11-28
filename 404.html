@@ -2,7 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<base href="https://rogatnev.art/">
+<script>
+// On the site this page answers for any missing address, however deep, so its links and files
+// must resolve from the site root. Opened from disk, it uses the files next to it.
+if (location.protocol !== 'file:') document.write('<base href="/">');
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Страница не найдена · Мастерская Евгения Рогатнева</title>
 <meta name="description" content="Такой страницы нет. Перейдите в каталог или на главную.">

@@ -1,0 +1,7 @@
+# Settings for the web server on the hosting.
+
+# Show the site's own page for missing addresses.
+ErrorDocument 404 /404.html
+
+# The form handler is served from form.rogatnev.art; these folders are not part of the site.
+RedirectMatch 404 ^/(server|tools)/
