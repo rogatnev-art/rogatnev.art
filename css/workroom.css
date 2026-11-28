@@ -8,9 +8,13 @@
 .workroom-backup h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
 .workroom-backup p { max-width: 70ch; margin-top: 4px; color: #4f5967; font-size: 14px; }
 .workroom-backup .button { min-height: 44px; }
-.workroom-status { margin-top: 16px; padding: 9px 12px; background: #eee7d9; }
+/* Stays in view while the page scrolls: the cards that report here can be far down the page. */
+.workroom-status { position: sticky; top: 8px; z-index: 2; margin-top: 16px; padding: 9px 12px; background: #eee7d9; box-shadow: 0 6px 18px #0c172b26; }
 /* A failure stays in view wherever the painter has scrolled to. */
-.workroom-status.is-error { position: sticky; top: 8px; z-index: 2; background: #f8e4dc; color: #6d1f14; border-left: 3px solid #9b3a2a; box-shadow: 0 6px 18px #0c172b26; }
+.workroom-status.is-error { background: #f8e4dc; color: #6d1f14; border-left: 3px solid #9b3a2a; }
+.workroom :disabled { opacity: .5; cursor: default; }
+/* A card that moves to the archive must not pull the page after it. */
+.workroom { overflow-anchor: none; }
 #workroom-empty { margin-top: 26px; }
 .workroom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(15px, 3vw, 38px); margin-top: 25px; }
 .workroom-card { min-width: 0; background: #fffcf6; border: 1px solid var(--rule); }

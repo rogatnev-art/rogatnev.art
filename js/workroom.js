@@ -259,7 +259,11 @@ async function start() {
     records = indexById(pendingLegacy);
   }
   cards.forEach(renderCard);
-  if (blockedReason) showStatus(blockedReason, true);
+  if (blockedReason) {
+    showStatus(blockedReason, true);
+    // Nothing typed now could be saved, so the cards are read-only until the storage works.
+    for (const control of document.querySelectorAll('.workroom-form :is(textarea, input, button)')) control.disabled = true;
+  }
   else if (notice) showStatus(notice, notice === messages.legacyUnreadable);
 }
 
@@ -298,7 +302,12 @@ function renderCard(card) {
   updated.hidden = !record.updatedAt;
   if (record.updatedAt) updated.textContent = 'Обновлено ' + dateFormat.format(new Date(record.updatedAt));
   const list = record.completed ? archived : active;
-  if (card.parentElement !== list) list.append(card);
+  if (card.parentElement !== list) {
+    // Keep the original order of the page, wherever the card comes back from.
+    const order = cards.indexOf(card);
+    const next = Array.from(list.children).find(other => cards.indexOf(other) > order);
+    list.insertBefore(card, next || null);
+  }
   archive.hidden = !archived.childElementCount;
   empty.hidden = Boolean(active.childElementCount);
 }
@@ -362,7 +371,8 @@ function setUpCard(card) {
     } finally {
       save.disabled = finish.disabled = false;
     }
-    if (move) finish.focus();
+    // The card has moved to another list; keep focus on it without dragging the page there.
+    if (move) finish.focus({preventScroll: true});
   }
 
   form.addEventListener('submit', event => {
