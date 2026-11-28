@@ -94,9 +94,31 @@ function formatPhone(value) {
   return digits ? `+7 ${digits.slice(0, 3)} ${digits.slice(3, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}` : text;
 }
 
+// Shapes the number while it is typed: only digits get in, +7 is put in front on its own,
+// and the digits fall into +7 921 123-45-67. A number of another country starts with + and its code.
+function maskPhone(value) {
+  const digits = value.replace(/\D/g, '');
+  const typedPlus = value.trimStart().startsWith('+');
+  if (typedPlus && digits && digits[0] !== '7') return `+${digits.slice(0, 15)}`;
+  if (!digits) return typedPlus ? '+' : '';
+  // People type the number as +7…, 8…, 7… or straight from the operator code; all mean the same.
+  // Ten digits pasted without a prefix are already the whole national number, even when a city code starts with 8.
+  const whole = !typedPlus && digits.length === 10 && !/^[78]9/.test(digits);
+  let national = !whole && /^[78]/.test(digits) ? digits.slice(1) : digits;
+  // "8 9…" typed after the ready +7: no code in Russia starts with 79 or 89, so that digit is the old prefix.
+  if (/^[78]9/.test(national)) national = national.slice(1);
+  national = national.slice(0, 10);
+  let text = '+7';
+  if (national.length) text += ` ${national.slice(0, 3)}`;
+  if (national.length > 3) text += ` ${national.slice(3, 6)}`;
+  if (national.length > 6) text += `-${national.slice(6, 8)}`;
+  if (national.length > 8) text += `-${national.slice(8)}`;
+  return text;
+}
+
 function phoneError(value) {
   const text = cleanPhone(value);
-  if (!text) return 'Укажите номер телефона.';
+  if (!text || text === '+7' || text === '+') return 'Укажите номер телефона.';
   if (/\p{L}/u.test(text)) return 'В номере есть буквы. Оставьте цифры; пробелы, скобки и дефисы не мешают.';
   const odd = [...new Set(text.replace(/[\d ().+-]/g, ''))].join(' ');
   if (odd) return `В номере есть лишние знаки: ${odd}. Кроме цифр подойдут пробелы, скобки, дефисы и + в начале.`;
@@ -467,4 +489,36 @@ requestCopy.addEventListener('click', copyRequestText);
 requestEdit.addEventListener('click', () => {
   showRequestForm();
   intent.focus();
+});
+
+phone.addEventListener('input', () => {
+  const before = phone.value;
+  const caret = phone.selectionStart ?? before.length;
+  const digitsAfterCaret = before.slice(caret).replace(/\D/g, '').length;
+  const masked = maskPhone(before);
+  if (masked === before) return;
+  phone.value = masked;
+  // Keep the caret where the visitor was editing: the same number of digits stays to its right.
+  let position = masked.length;
+  for (let left = digitsAfterCaret; left > 0 && position > 0; position -= 1) {
+    if (/\d/.test(masked[position - 1])) left -= 1;
+  }
+  phone.setSelectionRange(position, position);
+});
+
+// Backspace next to a space or a dash would only remove that sign, and the mask would put it back.
+phone.addEventListener('keydown', event => {
+  if (event.key !== 'Backspace' || phone.selectionStart !== phone.selectionEnd) return;
+  const caret = phone.selectionStart;
+  let start = caret;
+  while (start > 0 && /\D/.test(phone.value[start - 1])) start -= 1;
+  if (start < caret && start > 0) phone.setSelectionRange(start - 1, caret);
+});
+
+phone.addEventListener('focus', () => {
+  if (!phone.value) phone.value = '+7 ';
+});
+
+phone.addEventListener('blur', () => {
+  if (/^\+7?\s*$/.test(phone.value)) phone.value = '';
 });

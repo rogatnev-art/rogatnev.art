@@ -76,7 +76,7 @@ document.body.insertAdjacentHTML('beforeend', `
       <div class="request-field" id="request-phone-field">
         <label for="request-phone">Номер телефона</label>
         <input id="request-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+7 921 123-45-67" required>
-        <p class="request-note" id="request-phone-note">Подойдёт любая привычная запись: с +7, с 8 или просто 10 цифр. Номер другой страны — со знаком + и кодом страны.</p>
+        <p class="request-note" id="request-phone-note">Вводите цифры: +7 подставится сам. Номер другой страны начните со знака + и кода страны.</p>
       </div>
       <div class="request-field" id="request-email-field" hidden>
         <label for="request-email">Электронная почта</label>
