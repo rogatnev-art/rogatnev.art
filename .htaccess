@@ -1,5 +1,13 @@
 # Settings for the web server on the hosting.
 
+AddDefaultCharset UTF-8
+
+# Always use the secure address.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
 # Show the site's own page for missing addresses.
 ErrorDocument 404 /404.html
 
