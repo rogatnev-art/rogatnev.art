@@ -4,7 +4,7 @@ document.currentScript.insertAdjacentHTML('beforebegin', `
 <footer id="contact" class="dark">
   <div class="wrap contact-inner">
     <a class="workroom-entry" href="workroom.html" aria-label="Вход в мастерскую" rel="nofollow" tabindex="-1">
-      <img class="footer-mark" src="images/brand/monogram.png" alt="" width="64" height="61">
+      <img class="footer-mark" src="images/brand/monogram.webp" alt="" width="64" height="61">
     </a>
     <h2>Какую картину вы ищете?</h2>
     <p>Выберите работу, пришлите референс или ссылку на фото стены.</p>
