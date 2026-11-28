@@ -32,14 +32,6 @@ if (location.protocol !== 'file:') document.write('<base href="/">');
 <script src="js/art-dialog.js" defer></script>
 <script src="js/motion.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>
-<script>
-// Addresses from the first days of the new site (/copies/, /series/<name>/) now end in .html.
-(() => {
-  const pages = ['copies', 'series', 'artist', 'privacy', 'consent', 'workroom', 'peterburgskie-paradnye', 'tikhiy-natyurmort', 'arkhitektura-sveta', 'gorodskaya-tishina', 'antichny-ornament'];
-  const name = location.pathname.match(/^\/(?:series\/)?([\w-]+)\/?$/)?.[1];
-  if (pages.includes(name)) location.replace(`/${name}.html${location.hash}`);
-})();
-</script>
 </head>
 <body>
 <script src="js/header.js"></script>
