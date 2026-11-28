@@ -57,7 +57,8 @@ function showRequestForm() {
 function openRequest(type, work) {
   // A send is still in flight: show its dialog again instead of wiping the form under it.
   if (!requestSending) {
-    form.reset();
+    // What the visitor typed survives closing the dialog; it is cleared only once a request has gone out.
+    if (request.dataset.state === 'sent') form.reset();
     phone.setCustomValidity('');
     updateContactField();
     intent.value = type;
@@ -228,6 +229,16 @@ form.addEventListener('submit', event => {
 // Esc must not close the dialog mid-send, or the outcome would go unseen.
 request.addEventListener('cancel', event => {
   if (requestSending) event.preventDefault();
+});
+
+// A click that both starts and ends on the dimmed area around the dialog closes it.
+let requestBackdropPressed = false;
+request.addEventListener('pointerdown', event => {
+  requestBackdropPressed = event.target === request;
+});
+request.addEventListener('click', event => {
+  if (event.target === request && requestBackdropPressed && !requestSending) request.close();
+  requestBackdropPressed = false;
 });
 
 requestCopy.addEventListener('click', copyRequestText);
