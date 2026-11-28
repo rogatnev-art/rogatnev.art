@@ -1,0 +1,90 @@
+/* Motion: transitions, reveals, carousel. Everything here is optional polish:
+   the site reads and works the same without it. */
+
+/* ---------- hover and press feedback ---------- */
+.button { transition: background-color .2s ease-out, border-color .2s ease-out, color .2s ease-out; }
+.masthead nav a, .contact-links a, .breadcrumbs a, .series-card h2 a, .close, .view-options button, .hero-arrow, .art-step { transition: color .2s ease-out, background-color .2s ease-out, border-color .2s ease-out, text-decoration-color .2s ease-out; }
+.plain { transition: opacity .2s ease-out; }
+.hero-dot-core { transition: fill .2s ease-out; }
+.hero-dot-track { transition: opacity .3s ease-out; }
+.art-caption { transition: opacity .25s ease-out; }
+
+@media (hover: hover) {
+  /* Carousel arrows stay out of the picture until the pointer or the keyboard reaches it. */
+  .hero-arrow { opacity: 0; transition: opacity .25s ease-out, background-color .2s ease-out, border-color .2s ease-out; }
+  .hero-stage:hover .hero-arrow, .hero-arrow:focus-visible { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: background-color .2s ease-out, border-color .2s ease-out, color .2s ease-out, transform .15s ease-out; }
+  :is(.faq, .catalog-variants) summary::after { transition: transform .3s var(--ease-out); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plain:hover { opacity: 1; }
+  .plain:hover::before { animation: underline-redraw .55s var(--ease-out); }
+  .plain > span[aria-hidden], .actions .button > span[aria-hidden] { display: inline-block; transition: transform .25s var(--ease-out); }
+  .plain:hover > span[aria-hidden] { transform: translate(2px, -2px); }
+  .actions .button:hover > span[aria-hidden] { transform: translateY(3px); }
+
+  .art-image img, .pair-media > img, .pair-media > .staged-artwork, .series-image img, .variant-grid .image-trigger img { transition: transform .6s var(--ease-out); }
+  .art-image:hover img, .pair-media:hover > img, .pair-media:hover > .staged-artwork, .series-card:hover .series-image img, .variant-grid .image-trigger:hover img { transform: scale(1.035); }
+}
+@keyframes underline-redraw {
+  0% { transform: scaleX(1); transform-origin: right; }
+  45% { transform: scaleX(0); transform-origin: right; }
+  45.1% { transform: scaleX(0); transform-origin: left; }
+  100% { transform: scaleX(1); transform-origin: left; }
+}
+
+/* ---------- page entrance and navigation ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; animation-timing-function: ease-out; }
+  /* The header is the same on every page: keep it still while the content cross-fades. */
+  .masthead { view-transition-name: masthead; }
+
+  .hero-copy > *, .artist-hero .wrap > * { animation: rise-in .7s var(--ease-out) backwards; }
+  .hero-copy > :nth-child(2), .artist-hero .wrap > :nth-child(2) { animation-delay: .1s; }
+  .hero-copy > :nth-child(3) { animation-delay: .2s; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* ---------- scroll reveal (classes are added by motion.js only) ---------- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+.reveal.is-revealed { opacity: 1; transform: none; }
+@media print {
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ---------- dialogs ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { transition: opacity .3s var(--ease-out), translate .3s var(--ease-out); }
+  dialog[open]::backdrop { transition: opacity .3s ease-out; }
+  @starting-style {
+    dialog[open] { opacity: 0; translate: 0 14px; }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+  /* Closing animates only where the dialog can stay in the top layer while it fades. */
+  @supports (overlay: auto) {
+    dialog:not([open]) { opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity .2s ease-in, translate .2s ease-in, overlay .2s allow-discrete, display .2s allow-discrete; }
+    dialog:not([open])::backdrop { opacity: 0; transition: opacity .2s ease-in, overlay .2s allow-discrete, display .2s allow-discrete; }
+  }
+
+  .art-layer { transition: opacity .32s ease-out, visibility 0s .32s; }
+  .art-layer.is-front { transition: opacity .32s ease-out; }
+}
+
+/* ---------- accordion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) {
+    :is(.faq details, .catalog-variants) { interpolate-size: allow-keywords; }
+    :is(.faq details, .catalog-variants)::details-content { height: 0; overflow: clip; opacity: 0; transition: height .35s var(--ease-out), opacity .35s ease-out, content-visibility .35s allow-discrete; }
+    :is(.faq details, .catalog-variants)[open]::details-content { height: auto; opacity: 1; }
+  }
+  @supports not selector(::details-content) {
+    :is(.faq details, .catalog-variants)[open] > :not(summary) { animation: rise-in .35s var(--ease-out); }
+  }
+}
