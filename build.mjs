@@ -2,6 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import os from 'node:os';
+import { execFile, spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
 
 const root = import.meta.dirname;
 const src = path.join(root, 'src');
@@ -60,12 +63,52 @@ const sizes = new Map();
   }
 })(path.join(src, 'images'));
 
-// Adds width/height to every <img> that points at a local image and lacks them.
-function withImageSizes(html) {
+// ---------- responsive images ----------
+
+// Smaller WebP copies of every JPEG, written next to it in dist/ as name-<width>.webp.
+// They need the cwebp encoder; without it the build still works and pages use the JPEGs only.
+const variantWidths = [480, 960, 1600];
+const variants = new Map();
+const hasEncoder = spawnSync('cwebp', ['-version']).status === 0;
+if (hasEncoder) {
+  const run = promisify(execFile);
+  const jobs = [];
+  for (const [url, [width]] of sizes) {
+    if (!/\.jpe?g$/i.test(url)) continue;
+    const source = path.join(src, url);
+    const list = [];
+    for (const target of variantWidths.filter(value => value < width * 0.9)) {
+      const variantUrl = url.replace(/\.jpe?g$/i, `-${target}.webp`);
+      const file = path.join(out, variantUrl);
+      list.push([target, variantUrl]);
+      const fresh = fs.existsSync(file) && fs.statSync(file).mtimeMs >= fs.statSync(source).mtimeMs;
+      if (!fresh) jobs.push(() => run('cwebp', ['-quiet', '-q', '78', '-resize', String(target), '0', source, '-o', file]));
+    }
+    variants.set(url, list);
+  }
+  const workers = Array.from({ length: os.cpus().length }, async () => {
+    while (jobs.length) await jobs.pop()();
+  });
+  await Promise.all(workers);
+} else {
+  console.warn('cwebp not found: building without WebP image variants');
+}
+
+// Adds width/height and a srcset to every <img> that points at a local image.
+function withImageAttributes(html) {
   return html.replace(/<img\b[^>]*>/g, tag => {
-    if (/\swidth=/.test(tag)) return tag;
-    const size = sizes.get(tag.match(/\ssrc="([^"]+)"/)?.[1]);
-    return size ? tag.replace(/>$/, ` width="${size[0]}" height="${size[1]}">`) : tag;
+    const url = tag.match(/\ssrc="([^"]+)"/)?.[1];
+    const size = sizes.get(url);
+    if (!size) return tag;
+    let extra = /\swidth=/.test(tag) ? '' : ` width="${size[0]}" height="${size[1]}"`;
+    const list = variants.get(url) || [];
+    if (list.length && !/\ssrcset=/.test(tag)) {
+      const candidates = [...list.map(([width, file]) => `${file} ${width}w`), `${url} ${size[0]}w`];
+      // Lazy images let the browser measure the slot itself; the rest of the list is the fallback.
+      const slot = /loading="lazy"/.test(tag) ? 'auto, (max-width: 860px) 50vw, 33vw' : '(max-width: 860px) 92vw, 60vw';
+      extra += ` srcset="${candidates.join(', ')}" sizes="${slot}"`;
+    }
+    return extra ? tag.replace(/>$/, `${extra}>`) : tag;
   });
 }
 
@@ -167,7 +210,7 @@ function document(page) {
     render(read('partials/cookie-banner.html'), values),
     '</body>',
   ].filter(Boolean).join('\n');
-  return withImageSizes(`${head}\n${body}\n</html>\n`);
+  return withImageAttributes(`${head}\n${body}\n</html>\n`);
 }
 
 // ---------- catalog markup (shared helpers come from the browser script) ----------

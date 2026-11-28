@@ -9,13 +9,24 @@
 </header>
 <main class="wrap workroom">
   <h1>В работе</h1>
-  <p class="workroom-summary">Личная страница мастерской. Заметки и фотографии сохраняются в этом браузере.</p>
+  <p class="workroom-summary">Личная страница мастерской. Заметки и фотографии хранятся только в этом браузере.</p>
+  <section class="workroom-backup" aria-labelledby="workroom-backup-title">
+    <div>
+      <h2 id="workroom-backup-title">Резервная копия</h2>
+      <p>Чтобы не потерять записи и перенести их на другое устройство, сохраняйте копию в файл. Загрузка копии добавляет записи из файла и не трогает те, что в браузере новее.</p>
+    </div>
+    <div class="workroom-actions">
+      <button class="button outline" id="workroom-export" type="button">Сохранить копию</button>
+      <button class="button outline" id="workroom-import" type="button">Загрузить копию</button>
+      <input id="workroom-import-file" type="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
   <p id="workroom-status" class="workroom-status" role="status" hidden></p>
   <p id="workroom-empty" hidden>Сейчас в работе нет картин.</p>
   <div class="workroom-grid" id="workroom-active">
     <article class="workroom-card" data-work-id="madonna">
-      <a class="workroom-image" data-work-photo href="/images/workroom/madonna.jpg">
-        <img src="/images/workroom/madonna.jpg" width="1581" height="2000" alt="Мадонна с веретеном">
+      <a class="workroom-image" data-work-photo href="/images/copies/madonna.jpg">
+        <img src="/images/copies/madonna.jpg" width="1581" height="2000" alt="Мадонна с веретеном">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -24,7 +35,7 @@
         <details class="workroom-facts">
           <summary>Сведения о картине</summary>
           <p>Оригинал — Леонардо да Винчи, 1501 год. 50,2 × 34,6 см. Частное собрание, США.</p>
-          <p><a href="/images/workroom/madonna-framed.jpg">Посмотреть в раме</a></p>
+          <p><a href="/images/copies/madonna-framed.jpg">Посмотреть в раме</a></p>
         </details>
         <form class="workroom-form" method="dialog">
           <label for="madonna-note">Заметка о следующем шаге</label>
@@ -40,8 +51,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="roses">
-      <a class="workroom-image" data-work-photo href="/images/workroom/roses.jpg">
-        <img src="/images/workroom/roses.jpg" width="1479" height="2000" alt="Натюрморт с розами в стеклянной вазе">
+      <a class="workroom-image" data-work-photo href="/images/copies/roses.jpg">
+        <img src="/images/copies/roses.jpg" width="1479" height="2000" alt="Натюрморт с розами в стеклянной вазе">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -65,8 +76,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="laughing-boy">
-      <a class="workroom-image" data-work-photo href="/images/workroom/laughing-boy.jpg">
-        <img src="/images/workroom/laughing-boy.jpg" width="1979" height="2000" loading="lazy" decoding="async" alt="Смеющийся мальчик">
+      <a class="workroom-image" data-work-photo href="/images/copies/laughing-boy.jpg">
+        <img src="/images/copies/laughing-boy.jpg" width="1979" height="2000" loading="lazy" decoding="async" alt="Смеющийся мальчик">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -93,8 +104,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="battle-of-anghiari">
-      <a class="workroom-image" data-work-photo href="/images/workroom/battle-of-anghiari.jpg">
-        <img src="/images/workroom/battle-of-anghiari.jpg" width="2000" height="1433" loading="lazy" decoding="async" alt="Битва при Ангиари">
+      <a class="workroom-image" data-work-photo href="/images/copies/battle-of-anghiari.jpg">
+        <img src="/images/copies/battle-of-anghiari.jpg" width="2000" height="1433" loading="lazy" decoding="async" alt="Битва при Ангиари">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -121,8 +132,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="elevation-of-the-cross">
-      <a class="workroom-image" data-work-photo href="/images/workroom/elevation-of-the-cross.jpg">
-        <img src="/images/workroom/elevation-of-the-cross.jpg" width="2000" height="1446" loading="lazy" decoding="async" alt="Воздвижение креста (триптих)">
+      <a class="workroom-image" data-work-photo href="/images/copies/elevation-of-the-cross.jpg">
+        <img src="/images/copies/elevation-of-the-cross.jpg" width="2000" height="1446" loading="lazy" decoding="async" alt="Воздвижение креста (триптих)">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -149,8 +160,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="swan-princess">
-      <a class="workroom-image" data-work-photo href="/images/workroom/swan-princess.jpg">
-        <img src="/images/workroom/swan-princess.jpg" width="1307" height="2000" loading="lazy" decoding="async" alt="Царевна-Лебедь">
+      <a class="workroom-image" data-work-photo href="/images/copies/swan-princess.jpg">
+        <img src="/images/copies/swan-princess.jpg" width="1307" height="2000" loading="lazy" decoding="async" alt="Царевна-Лебедь">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -177,8 +188,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="flowers-in-decorative-vase">
-      <a class="workroom-image" data-work-photo href="/images/workroom/flowers-in-decorative-vase.jpg">
-        <img src="/images/workroom/flowers-in-decorative-vase.jpg" width="1491" height="2000" loading="lazy" decoding="async" alt="Натюрморт с цветами в декоративной вазе">
+      <a class="workroom-image" data-work-photo href="/images/copies/flowers-in-decorative-vase.jpg">
+        <img src="/images/copies/flowers-in-decorative-vase.jpg" width="1491" height="2000" loading="lazy" decoding="async" alt="Натюрморт с цветами в декоративной вазе">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -205,8 +216,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="hands-of-christ">
-      <a class="workroom-image" data-work-photo href="/images/workroom/hands-of-christ.jpg">
-        <img src="/images/workroom/hands-of-christ.jpg" width="1492" height="2000" loading="lazy" decoding="async" alt="Руки Христа">
+      <a class="workroom-image" data-work-photo href="/images/copies/hands-of-christ.jpg">
+        <img src="/images/copies/hands-of-christ.jpg" width="1492" height="2000" loading="lazy" decoding="async" alt="Руки Христа">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -233,8 +244,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="burial">
-      <a class="workroom-image" data-work-photo href="/images/workroom/burial.jpg">
-        <img src="/images/workroom/burial.jpg" width="1998" height="2000" loading="lazy" decoding="async" alt="Погребение">
+      <a class="workroom-image" data-work-photo href="/images/copies/burial.jpg">
+        <img src="/images/copies/burial.jpg" width="1998" height="2000" loading="lazy" decoding="async" alt="Погребение">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -261,8 +272,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="blind-leading-the-blind">
-      <a class="workroom-image" data-work-photo href="/images/workroom/blind-leading-the-blind.jpg">
-        <img src="/images/workroom/blind-leading-the-blind.jpg" width="2000" height="1085" loading="lazy" decoding="async" alt="Притча о слепых">
+      <a class="workroom-image" data-work-photo href="/images/copies/blind-leading-the-blind.jpg">
+        <img src="/images/copies/blind-leading-the-blind.jpg" width="2000" height="1085" loading="lazy" decoding="async" alt="Притча о слепых">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -289,8 +300,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="virgin-of-the-rocks">
-      <a class="workroom-image" data-work-photo href="/images/workroom/virgin-of-the-rocks.jpg">
-        <img src="/images/workroom/virgin-of-the-rocks.jpg" width="1383" height="2000" loading="lazy" decoding="async" alt="Мадонна в скалах">
+      <a class="workroom-image" data-work-photo href="/images/copies/virgin-of-the-rocks.jpg">
+        <img src="/images/copies/virgin-of-the-rocks.jpg" width="1383" height="2000" loading="lazy" decoding="async" alt="Мадонна в скалах">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -317,8 +328,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="still-life-with-oysters">
-      <a class="workroom-image" data-work-photo href="/images/workroom/still-life-with-oysters.jpg">
-        <img src="/images/workroom/still-life-with-oysters.jpg" width="1632" height="2000" loading="lazy" decoding="async" alt="Натюрморт с устрицами, фруктами и фарфором">
+      <a class="workroom-image" data-work-photo href="/images/copies/still-life-with-oysters.jpg">
+        <img src="/images/copies/still-life-with-oysters.jpg" width="1632" height="2000" loading="lazy" decoding="async" alt="Натюрморт с устрицами, фруктами и фарфором">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -345,8 +356,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="vase-of-flowers">
-      <a class="workroom-image" data-work-photo href="/images/workroom/vase-of-flowers.jpg">
-        <img src="/images/workroom/vase-of-flowers.jpg" width="1466" height="2000" loading="lazy" decoding="async" alt="Ваза с цветами">
+      <a class="workroom-image" data-work-photo href="/images/copies/vase-of-flowers.jpg">
+        <img src="/images/copies/vase-of-flowers.jpg" width="1466" height="2000" loading="lazy" decoding="async" alt="Ваза с цветами">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -373,8 +384,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="benois-madonna">
-      <a class="workroom-image" data-work-photo href="/images/workroom/benois-madonna.jpg">
-        <img src="/images/workroom/benois-madonna.jpg" width="1413" height="2000" loading="lazy" decoding="async" alt="Мадонна Бенуа">
+      <a class="workroom-image" data-work-photo href="/images/copies/benois-madonna.jpg">
+        <img src="/images/copies/benois-madonna.jpg" width="1413" height="2000" loading="lazy" decoding="async" alt="Мадонна Бенуа">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -401,8 +412,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="grapes-medlars-and-butterfly">
-      <a class="workroom-image" data-work-photo href="/images/workroom/grapes-medlars-and-butterfly.jpg">
-        <img src="/images/workroom/grapes-medlars-and-butterfly.jpg" width="1533" height="2000" loading="lazy" decoding="async" alt="Натюрморт с висящей гроздью винограда, двумя мушмулами и бабочкой">
+      <a class="workroom-image" data-work-photo href="/images/copies/grapes-medlars-and-butterfly.jpg">
+        <img src="/images/copies/grapes-medlars-and-butterfly.jpg" width="1533" height="2000" loading="lazy" decoding="async" alt="Натюрморт с висящей гроздью винограда, двумя мушмулами и бабочкой">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -428,8 +439,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="charles-de-longueval">
-      <a class="workroom-image" data-work-photo href="/images/workroom/charles-de-longueval.jpg">
-        <img src="/images/workroom/charles-de-longueval.jpg" width="1656" height="2000" loading="lazy" decoding="async" alt="Портрет Шарля де Лонгваля">
+      <a class="workroom-image" data-work-photo href="/images/copies/charles-de-longueval.jpg">
+        <img src="/images/copies/charles-de-longueval.jpg" width="1656" height="2000" loading="lazy" decoding="async" alt="Портрет Шарля де Лонгваля">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -456,8 +467,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="flowers-and-butterfly">
-      <a class="workroom-image" data-work-photo href="/images/workroom/flowers-and-butterfly.jpg">
-        <img src="/images/workroom/flowers-and-butterfly.jpg" width="1501" height="2000" loading="lazy" decoding="async" alt="Натюрморт с цветами и бабочкой на каменной скамье">
+      <a class="workroom-image" data-work-photo href="/images/copies/flowers-and-butterfly.jpg">
+        <img src="/images/copies/flowers-and-butterfly.jpg" width="1501" height="2000" loading="lazy" decoding="async" alt="Натюрморт с цветами и бабочкой на каменной скамье">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -483,8 +494,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="alonso-ercilla">
-      <a class="workroom-image" data-work-photo href="/images/workroom/alonso-ercilla.jpg">
-        <img src="/images/workroom/alonso-ercilla.jpg" width="1949" height="2000" loading="lazy" decoding="async" alt="Портрет поэта Алонсо Эрсиль-и-Суньиги">
+      <a class="workroom-image" data-work-photo href="/images/copies/alonso-ercilla.jpg">
+        <img src="/images/copies/alonso-ercilla.jpg" width="1949" height="2000" loading="lazy" decoding="async" alt="Портрет поэта Алонсо Эрсиль-и-Суньиги">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>
@@ -511,8 +522,8 @@
       </div>
     </article>
     <article class="workroom-card" data-work-id="infanta-isabella-lady">
-      <a class="workroom-image" data-work-photo href="/images/workroom/infanta-isabella-lady.jpg">
-        <img src="/images/workroom/infanta-isabella-lady.jpg" width="1509" height="2000" loading="lazy" decoding="async" alt="Портрет камеристки инфанты Изабеллы">
+      <a class="workroom-image" data-work-photo href="/images/copies/infanta-isabella-lady.jpg">
+        <img src="/images/copies/infanta-isabella-lady.jpg" width="1509" height="2000" loading="lazy" decoding="async" alt="Портрет камеристки инфанты Изабеллы">
       </a>
       <div class="workroom-copy">
         <p class="workroom-stage" data-work-stage>В работе</p>

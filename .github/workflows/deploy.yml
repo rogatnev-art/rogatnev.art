@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install the WebP encoder used for image variants
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends webp
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
