@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>О художнике · Евгений Рогатнев</title>
+<link rel="icon" href="images/monogram.png">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<header id="top" class="masthead dark">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Евгений Рогатнев, главная"><img src="images/monogram.png" alt="" width="78" height="74"><span class="brand-label">Мастерская Евгения Рогатнева<small>Санкт-Петербург</small></span></a>
+    <nav aria-label="Основное меню"><a href="copies.html">Старые мастера</a><a href="series.html">Современная живопись</a><a href="artist.html" aria-current="page">О художнике</a></nav>
+    <button class="button outline" data-request="copy">Обсудить заказ</button>
+  </div>
+</header>
+<main>
+  <section class="artist-hero dark" aria-labelledby="artist-name">
+    <div class="wrap">
+      <p class="location">Художник · Санкт-Петербург</p>
+      <h1 id="artist-name">Евгений Рогатнев</h1>
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="artist-statement">
+    <div class="wrap artist-editorial">
+      <h2 id="artist-statement">Почему я обращаюсь к старым мастерам</h2>
+      <div class="artist-voice">
+        <p>Для меня повторить старого мастера — это как повторить рекорд. Когда долго работаешь над копией, начинаешь замечать детали, которые ускользают при первом взгляде. Видишь, где художник оставил предмет в тени, а где одного блика оказалось достаточно, чтобы взгляд остановился.</p>
+        <p>Мне нравится, что с картиной дома можно встречаться каждый день. В разное время суток в ней замечаешь разное. То, что утром казалось второстепенным, вечером может стать самым интересным.</p>
+        <p>Этот опыт я переношу в современные серии. В «Тихом натюрморте» мне интересно, как свет меняет простые вещи на столе. В «Петербургских парадных» — как изгиб лестницы и свет в глубине ведут взгляд через картину.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="artist-events">
+    <div class="wrap artist-editorial artist-chronology">
+      <h2 id="artist-events">Выставки и конкурсы</h2>
+      <div>
+        <dl class="artist-events">
+          <div>
+            <dt>2020</dt>
+            <dd>«Великая копия» — 1 и 3 место<span>Международный конкурс мастерства художников-копиистов</span></dd>
+          </div>
+          <div>
+            <dt>2021</dt>
+            <dd>«Российская Неделя Искусств» — 1 и 2 место<span>Международный конкурс-фестиваль</span></dd>
+          </div>
+          <div>
+            <dt>2022</dt>
+            <dd>«Великая копия» — 3 место<span>Международный конкурс мастерства художников-копиистов</span></dd>
+          </div>
+          <div>
+            <dt>2023</dt>
+            <dd>«Великая копия» — 2 место<span>Международный конкурс мастерства художников-копиистов</span></dd>
+            <dd>«Санкт-Петербургская неделя искусств» — 1 место<span>Международная выставка и конкурс современного искусства</span></dd>
+          </div>
+        </dl>
+        <p class="artist-membership">Член Профессионального союза художников России.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="artist-catalogs-title">
+    <div class="wrap artist-editorial artist-catalogs">
+      <h2 id="artist-catalogs-title">Работы</h2>
+      <div class="artist-catalog-links">
+        <a class="plain" href="copies.html">Копии старых мастеров</a>
+        <a class="plain" href="series.html">Современные серии</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="dark">
+  <div class="wrap artist-contact">
+    <a class="workroom-entry" href="workroom.html" aria-label="Вход в мастерскую">
+      <img class="footer-mark" src="images/monogram.png" alt="" width="40" height="38">
+    </a>
+    <p>Связаться с мастерской</p>
+    <a href="mailto:inventspb@gmail.com">inventspb@gmail.com</a>
+    <a href="tel:+79219610400">+7 921 961-04-00</a>
+  </div>
+</footer>
+
+<dialog id="request-dialog" aria-labelledby="request-title">
+  <button class="close" data-close aria-label="Закрыть">×</button>
+  <div class="dialog-copy">
+    <h2 id="request-title">Обсудить заказ</h2>
+    <p id="request-work" hidden></p>
+    <form id="request-form" method="dialog">
+      <div class="request-field">
+        <label for="intent">Что хотите обсудить?</label>
+        <select id="intent" name="intent">
+          <option value="purchase">Готовая картина</option>
+          <option value="copy" selected>Картина на заказ</option>
+          <option value="fitting">Примерка к интерьеру</option>
+          <option value="trade">Дизайн-проект</option>
+        </select>
+      </div>
+      <fieldset class="request-contact">
+        <legend>Как с вами связаться?</legend>
+        <div class="request-contact-options">
+          <label><input type="radio" name="contact-method" value="phone" checked> Телефон</label>
+          <label><input type="radio" name="contact-method" value="email"> Email</label>
+        </div>
+      </fieldset>
+      <div class="request-field" id="request-phone-field">
+        <label for="request-phone">Номер телефона</label>
+        <input id="request-phone" name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+7 (___) ___-__-__" required>
+      </div>
+      <div class="request-field" id="request-email-field" hidden>
+        <label for="request-email">Электронная почта</label>
+        <input id="request-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required disabled>
+      </div>
+      <div class="request-field">
+        <label for="notes">Комментарий <span>· необязательно</span></label>
+        <textarea id="notes" name="notes" rows="2" maxlength="2000" placeholder="Желаемый размер или ссылка на фото интерьера"></textarea>
+      </div>
+      <div class="request-privacy">
+        <label class="request-consent"><input id="request-consent" type="checkbox" required> <span>Согласен на обработку персональных данных для ответа на мою заявку</span></label>
+        <details class="request-legal">
+          <summary>Текст согласия</summary>
+          <p>В рабочей форме согласие будет относиться к указанному контакту и содержанию заявки. Цель обработки — ответ на обращение. Это черновик для предпросмотра.</p>
+        </details>
+        <details class="request-legal">
+          <summary>Политика обработки персональных данных</summary>
+          <p>В прототипе данные остаются в открытой форме. Перед запуском здесь будет опубликована политика с данными оператора, сроками хранения и порядком обращения.</p>
+        </details>
+      </div>
+      <button class="button ink" type="submit">Отправить заявку</button>
+    </form>
+    <p id="request-status" role="status">Демонстрационная форма. Письма не отправляются.</p>
+    <details id="request-delivery" hidden>
+      <summary>Посмотреть два письма</summary>
+      <pre id="request-full-mail"></pre>
+      <pre id="request-notice-mail"></pre>
+    </details>
+  </div>
+</dialog>
+</body>
+</html>
