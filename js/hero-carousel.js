@@ -32,6 +32,8 @@
       slides.forEach(slide => slide.classList.remove('is-previous'));
       slides[current].classList.replace('is-active', 'is-previous');
       slides[next].classList.add('is-active');
+      slides[current].setAttribute('aria-hidden', 'true');
+      slides[next].removeAttribute('aria-hidden');
       dots[current].setAttribute('aria-pressed', 'false');
       dots[next].setAttribute('aria-pressed', 'true');
       current = next;
@@ -49,7 +51,8 @@
     if (stopped) return;
     const ring = dots[current].querySelector('[data-hero-progress]');
     countdown = ring.animate({ strokeDashoffset: [1, 0] }, { duration: INTERVAL });
-    countdown.onfinish = () => show(current + 1, false);
+    // Under an open dialog the picture is not visible, so the turn is skipped rather than spent.
+    countdown.onfinish = () => (document.querySelector('dialog[open]') ? restartCountdown() : show(current + 1, false));
     if (holds.size) countdown.pause();
   }
 
@@ -114,6 +117,7 @@
     slide.hidden = false;
     slide.draggable = false;
     slide.classList.toggle('is-active', index === 0);
+    if (index > 0) slide.setAttribute('aria-hidden', 'true');
   });
   arrows.forEach(arrow => {
     arrow.hidden = false;

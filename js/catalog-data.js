@@ -10,8 +10,8 @@ const catalogData = {
       "attribution": {
         "author": "Вилем Кальф",
         "date": "1644",
-        "size": "99,1 × 78,7 см.",
-        "location": "Частная коллекция"
+        "size": "99,1 × 78,7 см",
+        "location": "Частное собрание"
       },
       "certificates": [
         "images/certificates/brazier-1.jpg",
@@ -41,9 +41,9 @@ const catalogData = {
       "details": "Рукописная копия · 50 × 40 см",
       "image": "images/copies/casti-connubii.jpg",
       "attribution": {
-        "author": "Giovanni Gasparro",
+        "author": "Джованни Гаспарро",
         "date": "2013",
-        "size": "50 × 40",
+        "size": "50 × 40 см",
         "location": "США, кафедра ЮНЕСКО по биоэтике и правам человека"
       },
       "frame": {
@@ -72,8 +72,8 @@ const catalogData = {
       "attribution": {
         "author": "Johannes (Jan) Symonsz van der Beeck",
         "date": "1614",
-        "size": "52 × 50,2 см.",
-        "location": "Rijksmuseum, Амстердам"
+        "size": "52 × 50,2 см",
+        "location": "Рейксмузеум, Амстердам"
       }
     },
     {
@@ -95,7 +95,7 @@ const catalogData = {
       "attribution": {
         "author": "Питер Пауль Рубенс",
         "date": "1623",
-        "size": "35,6 × 26 см.",
+        "size": "35,6 × 26 см",
         "location": "Частное собрание",
         "note": "На портрете изображена Клара Серена, дочь Рубенса и Изабеллы Брант. Прямой взгляд девочки подчёркивает личный характер работы."
       },
@@ -125,7 +125,7 @@ const catalogData = {
       "attribution": {
         "author": "Луис Мелендес",
         "date": "1770",
-        "size": "63,8 × 85,1 см.",
+        "size": "63,8 × 85,1 см",
         "location": "Museo Nacional del Prado, Мадрид, Испания"
       }
     },
@@ -138,7 +138,7 @@ const catalogData = {
       "attribution": {
         "author": "Питер Пауль Рубенс",
         "date": "1618–19",
-        "size": "76 × 66 см.",
+        "size": "76 × 66 см",
         "location": "Alte Pinakothek, Мюнхен, Германия",
         "note": "Рубенс изобразил двух сатиров, мифологических спутников Диониса. Полотно имеет небольшой для мастера формат."
       }
@@ -152,7 +152,7 @@ const catalogData = {
       "attribution": {
         "author": "Леонардо да Винчи",
         "date": "1490–91",
-        "size": "42 × 33 см.",
+        "size": "42 × 33 см",
         "location": "Эрмитаж, Санкт-Петербург"
       },
       "frame": {
@@ -181,8 +181,8 @@ const catalogData = {
       "attribution": {
         "author": "Эль Греко",
         "date": "1570–75",
-        "size": "60 × 50 см.",
-        "location": "Museo di Capodimonte, Неаполь, Италия"
+        "size": "60 × 50 см",
+        "location": "Музей Каподимонте, Неаполь"
       }
     },
     {
@@ -194,7 +194,7 @@ const catalogData = {
       "attribution": {
         "author": "Эль Греко",
         "date": "1577–79",
-        "size": "285 × 173 см.",
+        "size": "285 × 173 см",
         "location": "Catedral Primada Santa María de Toledo, Толедо, Испания"
       },
       "certificates": [
@@ -226,7 +226,7 @@ const catalogData = {
       "attribution": {
         "author": "Эль Греко",
         "date": "1580–90",
-        "size": "105 × 79 см.",
+        "size": "105 × 79 см",
         "location": "Metropolitan Museum of Art, Нью-Йорк, США"
       },
       "frame": {
@@ -255,7 +255,7 @@ const catalogData = {
       "attribution": {
         "author": "Ян Янс Трек",
         "date": "1641",
-        "size": "81,8 × 57,8 см.",
+        "size": "81,8 × 57,8 см",
         "location": "Museo Nacional Thyssen-Bornemisza, Мадрид, Испания"
       },
       "certificates": [
@@ -288,7 +288,7 @@ const catalogData = {
       "attribution": {
         "author": "Paolo Calian (Veronese)",
         "date": "1580",
-        "size": "61,5 × 76,5 см.",
+        "size": "61,5 × 76,5 см",
         "location": "Королевский монастырь Сан-Лоренцо-ди-Эль-Эскориал, Мадрид"
       },
       "frame": {
@@ -317,7 +317,7 @@ const catalogData = {
       "attribution": {
         "author": "Осиас Берт",
         "date": "1606",
-        "size": "54 × 43 см.",
+        "size": "54 × 43 см",
         "location": "Museo Nacional del Prado, Мадрид, Испания"
       },
       "frame": {
@@ -346,8 +346,8 @@ const catalogData = {
       "attribution": {
         "author": "Абрахам Миньон",
         "date": "1660–79",
-        "size": "89,5 × 71,5 см.",
-        "location": "Rijksmuseum, Амстердам",
+        "size": "89,5 × 71,5 см",
+        "location": "Рейксмузеум, Амстердам",
         "note": "Кошка опирается на мышеловку рядом с опрокидывающейся вазой. Букет ещё держит форму, хотя вода уже выливается на край стола."
       },
       "certificates": [
@@ -380,7 +380,7 @@ const catalogData = {
       "attribution": {
         "author": "Амброзиус Босхарт Старший",
         "date": "1607",
-        "size": "68,6 × 50,8 см.",
+        "size": "68,6 × 50,8 см",
         "location": "Thyssen-Bornemisza Museum, Мадрид"
       },
       "frame": {
@@ -409,7 +409,7 @@ const catalogData = {
       "attribution": {
         "author": "Бальтазар ван дер Аст",
         "date": "1630",
-        "size": "47 × 36,8 см.",
+        "size": "47 × 36,8 см",
         "location": "National Gallery, Лондон, Великобритания"
       },
       "frame": {
@@ -438,7 +438,7 @@ const catalogData = {
       "attribution": {
         "author": "Антонио Понсе",
         "date": "1640",
-        "size": "25 × 35 см.",
+        "size": "25 × 35 см",
         "location": "Museo Nacional del Prado, Мадрид, Испания"
       },
       "frame": {
@@ -467,7 +467,7 @@ const catalogData = {
       "attribution": {
         "author": "Филипп де Шампань",
         "date": "1671",
-        "size": "28 × 37 см.",
+        "size": "28 × 37 см",
         "location": "Musee de Tesse, Франция",
         "note": "Натюрморт относится к барочному жанру vanitas. Череп, песочные часы и цветок напоминают о быстротечности жизни."
       }
@@ -559,7 +559,7 @@ const catalogData = {
       "details": "Рукописная копия · 80 × 60 см",
       "image": "images/copies/hands-of-christ.jpg",
       "attribution": {
-        "author": "Giovanni Gasparro",
+        "author": "Джованни Гаспарро",
         "date": "2019",
         "size": "130 × 100 см",
         "location": "Частное собрание"

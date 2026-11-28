@@ -3,6 +3,7 @@
   const counter = typeof siteConfig === 'undefined' ? 0 : Number(siteConfig.metrika);
   const banner = document.querySelector('#cookie-banner');
   const storageKey = 'cookie-consent';
+  let opener = null; // the control that reopened the notice, if any
 
   function savedChoice() {
     try {
@@ -44,10 +45,13 @@
       saveChoice(answer.dataset.cookie);
       banner.hidden = true;
       if (answer.dataset.cookie === 'accepted') startMetrika();
+      if (opener) opener.focus();
+      opener = null;
     }
     // The policy page offers a link to change the choice later.
     if (event.target.closest('[data-cookie-reset]') && banner) {
       event.preventDefault();
+      opener = event.target.closest('[data-cookie-reset]');
       saveChoice(null);
       banner.hidden = false;
       banner.querySelector('button').focus();

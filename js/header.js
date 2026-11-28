@@ -9,7 +9,7 @@
   script.insertAdjacentHTML('beforebegin', `
 <header id="top" class="masthead masthead--compact dark">
   <div class="wrap header-inner">
-    <a class="brand" href="${home}" aria-label="Евгений Рогатнев, главная"><img src="images/brand/monogram.png" alt="" width="78" height="74"><span class="brand-label brand-label--upright">Мастерская Евгения Рогатнева<small>Санкт-Петербург</small></span></a>
+    <a class="brand" href="${home}" aria-label="Мастерская Евгения Рогатнева, на главную"><img src="images/brand/monogram.png" alt="" width="78" height="74"><span class="brand-label brand-label--upright">Мастерская Евгения Рогатнева<small>Санкт-Петербург</small></span></a>
     <nav aria-label="Основное меню">${link('copies', 'copies.html', 'Старые мастера')}${link('series', 'series.html', 'Современная живопись')}${link('artist', 'artist.html', 'О художнике')}</nav>
     <button class="button outline" type="button" data-request="copy">Обсудить заказ</button>
   </div>
