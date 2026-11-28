@@ -18,6 +18,8 @@ const requestMailLink = document.querySelector('#request-mail-link');
 const requestCopy = document.querySelector('#request-copy');
 const requestCopyStatus = document.querySelector('#request-copy-status');
 const requestEdit = document.querySelector('#request-edit');
+const requestAnnounce = document.querySelector('#request-announce');
+const notesCount = document.querySelector('#notes-count');
 const titles = {
   purchase: 'Узнать стоимость',
   copy: 'Обсудить заказ',
@@ -34,7 +36,178 @@ const requestTimeout = 15000;
 // Outlook and some Windows mail handlers cut mailto: links near 2000 characters,
 // and every Cyrillic letter takes six of them once encoded.
 const requestMailtoLimit = 1900;
+// The counter under the comment appears when this many characters are left.
+const notesCountFrom = 200;
+const requestPlural = new Intl.PluralRules('ru');
+const notesHints = {
+  purchase: 'Например, вопрос о цене, раме или доставке.',
+  copy: 'Сюжет или автор оригинала, желаемый размер и срок — что уже известно.',
+  fitting: 'Размер стены и ссылка на фото интерьера, если оно есть.',
+  trade: 'Коротко о проекте: помещение, стиль, сроки.',
+};
+// Answers of the handler that point at one field. The message goes under that field.
+const requestRejections = {
+  invalid_phone: ['phone', 'Сервер не принял этот номер. Проверьте его или оставьте электронную почту.'],
+  invalid_email: ['email', 'Сервер не принял этот адрес. Проверьте его или оставьте телефон.'],
+  consent_required: ['consent', 'Сервер не получил согласие. Отметьте его ещё раз и отправьте заявку.'],
+  invalid_field: ['notes', 'Сервер не принял комментарий: похоже, в нём есть служебные знаки. Наберите текст заново или сократите его.'],
+};
+// Every checked control has one line under it: a hint, replaced by the error while there is one.
+const requestFields = {
+  phone: requestField(phone, 'Номер телефона', () => phoneError(phone.value)),
+  email: requestField(email, 'Электронная почта', () => emailError(email.value)),
+  notes: requestField(notes, 'Комментарий', () => ''),
+  consent: requestField(consent, 'Согласие', () => (consent.checked ? '' : 'Отметьте согласие: без него мы не можем принять заявку.')),
+};
 let requestSending = false;
+let requestRejected = ''; // the last field-level answer of the handler; the same one twice ends in the fallback
+let requestPressed = false;
+let requestLeft = null; // a field left by pressing something in the dialog, checked once the click has landed
+let notesCountShown = '';
+
+function requestField(input, name, check) {
+  const note = document.querySelector(`#${input.id}-note`);
+  return { input, name, check, note, hint: note.textContent, error: '', fromServer: false };
+}
+
+function requestWord(count, one, few, many) {
+  return { one, few }[requestPlural.select(count)] || many;
+}
+
+// Dashes and spaces of every kind become the plain ones the handler accepts.
+function cleanPhone(value) {
+  return value.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim();
+}
+
+// The ten national digits of a Russian number written with +7, 8, 7 or no prefix at all;
+// null for anything else. "+8 9…" is a common slip for "+7 9…": no country has the code +89.
+function russianDigits(text) {
+  const digits = text.replace(/\D/g, '');
+  if (text.startsWith('+')) return /^(7\d{10}|89\d{9})$/.test(digits) ? digits.slice(1) : null;
+  if (/^[78]\d{10}$/.test(digits)) return digits.slice(1);
+  return /^[3489]\d{9}$/.test(digits) && !digits.startsWith('89') ? digits : null;
+}
+
+function formatPhone(value) {
+  const text = cleanPhone(value);
+  const digits = russianDigits(text);
+  return digits ? `+7 ${digits.slice(0, 3)} ${digits.slice(3, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}` : text;
+}
+
+function phoneError(value) {
+  const text = cleanPhone(value);
+  if (!text) return 'Укажите номер телефона.';
+  if (/\p{L}/u.test(text)) return 'В номере есть буквы. Оставьте цифры; пробелы, скобки и дефисы не мешают.';
+  const odd = [...new Set(text.replace(/[\d ().+-]/g, ''))].join(' ');
+  if (odd) return `В номере есть лишние знаки: ${odd}. Кроме цифр подойдут пробелы, скобки, дефисы и + в начале.`;
+  if (text.lastIndexOf('+') > 0) return 'Знак + ставится только в начале номера.';
+  const digits = text.replace(/\D/g, '');
+  const count = digits.length;
+  const counted = `${count} ${requestWord(count, 'цифра', 'цифры', 'цифр')}`;
+  const tooLong = `Номер слишком длинный: ${counted}, а в телефонном номере их не больше 15.`;
+  if (text.startsWith('+')) {
+    if (/^(7|89)/.test(digits) && count !== 11) {
+      return `${count < 11 ? 'Не хватает цифр' : 'Лишние цифры'}: после кода страны их должно быть 10, сейчас ${count - 1}.`;
+    }
+    if (count < 7) return `Номер слишком короткий: ${counted} вместе с кодом страны. Проверьте, все ли на месте.`;
+    return count > 15 ? tooLong : '';
+  }
+  if (count < 10) return `Номер слишком короткий: ${counted}. Нужно 10 цифр вместе с кодом оператора или города, не считая +7 или 8.`;
+  if (count === 10 && /^[78]9/.test(digits)) return `Не хватает одной цифры: в номере, который начинается с ${digits[0]}, их 11.`;
+  if (count > 15) return tooLong;
+  if (count > 11 && /^[78]/.test(digits)) {
+    return `Лишние цифры: в номере, который начинается с ${digits[0]}, их 11, сейчас ${count}. Номер другой страны начните со знака +.`;
+  }
+  return '';
+}
+
+// The same shape of address the handler accepts: Latin letters only, a dot in the domain.
+const requestEmailPattern = /^[\w!#$%&'*+/=?^`{|}~-]+(\.[\w!#$%&'*+/=?^`{|}~-]+)*@([a-z\d]([a-z\d-]{0,61}[a-z\d])?\.)+[a-z\d]([a-z\d-]{0,61}[a-z\d])$/i;
+
+function emailError(value) {
+  const text = value.trim();
+  if (!text) return 'Укажите адрес электронной почты.';
+  if (/\s/.test(text)) return 'В адресе не должно быть пробелов.';
+  const parts = text.split('@');
+  if (parts.length < 2) return 'В адресе нет знака @. Пример: name@example.com.';
+  if (parts.length > 2) return 'В адресе должен быть один знак @.';
+  const [name, domain] = parts;
+  if (!name) return 'Перед знаком @ не хватает имени ящика.';
+  if (!domain) return 'После знака @ не хватает домена, например mail.ru.';
+  if (/[^\x21-\x7E]/.test(text)) return 'Напишите адрес латиницей: адреса с русскими буквами форма не принимает. Можно оставить телефон.';
+  if (domain.includes(',')) return 'В домене запятая вместо точки.';
+  if (!domain.includes('.')) return 'После знака @ нужен домен целиком, с точкой: например, mail.ru.';
+  if (name.length > 64 || !requestEmailPattern.test(text)) return 'Проверьте адрес: в нём есть лишние знаки или точка стоит не на месте.';
+  return '';
+}
+
+function showRequestNote(field) {
+  const text = field.error || field.hint;
+  const described = [text && field.note.id, field.input === notes && !notesCount.hidden && notesCount.id].filter(Boolean);
+  field.note.textContent = text;
+  field.note.hidden = !text;
+  field.note.classList.toggle('is-error', Boolean(field.error));
+  if (field.error) field.input.setAttribute('aria-invalid', 'true');
+  else field.input.removeAttribute('aria-invalid');
+  if (described.length) field.input.setAttribute('aria-describedby', described.join(' '));
+  else field.input.removeAttribute('aria-describedby');
+}
+
+// Spoken once: only when the message is new, and only where the focus is not moved to the field,
+// which would read the same message again as its description.
+function setRequestError(field, message, announce = false) {
+  const changed = field.error !== message;
+  field.error = message;
+  if (!message) field.fromServer = false;
+  showRequestNote(field);
+  if (changed && (announce || !message)) requestAnnounce.textContent = message && `${field.name}: ${message}`;
+}
+
+function clearRequestErrors() {
+  Object.values(requestFields).forEach(field => setRequestError(field, ''));
+  requestAnnounce.textContent = '';
+}
+
+function updateNotesHint() {
+  requestFields.notes.hint = notesHints[intent.value];
+  showRequestNote(requestFields.notes);
+}
+
+function updateNotesCount() {
+  const left = notes.maxLength - notes.value.length;
+  const shown = left > notesCountFrom ? '' : (left > 0 ? 'near' : 'full');
+  notesCount.hidden = !shown;
+  notesCount.classList.toggle('is-full', shown === 'full');
+  notesCount.textContent = shown === 'full'
+    ? `Больше не поместится: в комментарии не больше ${notes.maxLength} знаков.`
+    : `Можно добавить ещё ${left} ${requestWord(left, 'знак', 'знака', 'знаков')}.`;
+  showRequestNote(requestFields.notes);
+  if (shown && shown !== notesCountShown) requestAnnounce.textContent = `Комментарий: ${notesCount.textContent}`;
+  notesCountShown = shown;
+}
+
+function requestFieldOf(input) {
+  return Object.values(requestFields).find(field => field.input === input);
+}
+
+// Leaving a field checks it, unless it is empty and has not been complained about yet:
+// an untouched form stays quiet until it is submitted.
+function leaveRequestField(field) {
+  if (field.input === consent || field.fromServer) return;
+  if (!field.input.value.trim() && !field.error) return;
+  const message = field.check();
+  if (field.input === phone && !message) phone.value = formatPhone(phone.value);
+  setRequestError(field, message, true);
+}
+
+// Checks what is filled in and returns the fields that need attention, in the order of the form.
+function checkRequest() {
+  const contact = phone.disabled ? requestFields.email : requestFields.phone;
+  const fields = [contact, requestFields.notes, requestFields.consent];
+  fields.forEach(field => setRequestError(field, field.check()));
+  if (!requestFields.phone.error && !phone.disabled) phone.value = formatPhone(phone.value);
+  return fields.filter(field => field.error);
+}
 
 function updateContactField() {
   const byEmail = form.elements.namedItem('contact-method').value === 'email';
@@ -42,6 +215,7 @@ function updateContactField() {
   phone.disabled = byEmail;
   email.parentElement.hidden = !byEmail;
   phone.parentElement.hidden = byEmail;
+  setRequestError(byEmail ? requestFields.phone : requestFields.email, '');
 }
 
 function showRequestForm() {
@@ -59,9 +233,12 @@ function openRequest(type, work) {
   if (!requestSending) {
     // What the visitor typed survives closing the dialog; it is cleared only once a request has gone out.
     if (request.dataset.state === 'sent') form.reset();
-    phone.setCustomValidity('');
+    requestRejected = '';
+    clearRequestErrors();
     updateContactField();
     intent.value = type;
+    updateNotesHint();
+    updateNotesCount();
     requestWork.textContent = work;
     requestWork.hidden = !work;
     showRequestForm();
@@ -137,15 +314,33 @@ function openRequestLetter(data) {
   requestMailLink.click();
 }
 
+// While the request is on its way the form cannot be edited: what was sent is what stays on the screen.
 function setRequestSending(sending) {
   requestSending = sending;
   form.setAttribute('aria-busy', String(sending));
+  form.inert = sending;
   requestSubmit.disabled = sending;
   requestClose.disabled = sending;
   if (sending) {
     requestSubmit.textContent = 'Отправляем…';
     status.textContent = 'Отправляем заявку…';
+    requestTitle.focus();
   }
+}
+
+// The handler turned one field down: back to the form with that field marked.
+// If it turns the same field down again, the visitor gets the letter fallback instead of a loop.
+function rejectRequestField(code, data) {
+  const [name, message] = requestRejections[code] || [];
+  const field = requestFields[name];
+  if (!field || requestRejected === code || field.input.disabled || (field.input === notes && !data.notes)) return false;
+  requestRejected = code;
+  showRequestForm();
+  setRequestError(field, message);
+  field.fromServer = true;
+  status.textContent = 'Заявка не отправлена: исправьте отмеченное поле и отправьте её ещё раз.';
+  field.input.focus();
+  return true;
 }
 
 function reportRequestGoal() {
@@ -174,12 +369,15 @@ async function sendRequest(data) {
   }
   setRequestSending(false);
   if (!error) {
+    requestRejected = '';
     reportRequestGoal();
     showRequestResult('sent', data.email
       ? `Мы получили заявку и ответим на адрес ${data.email}.`
-      : `Мы получили заявку и ответим по телефону ${data.phone}.`);
+      // Non-breaking spaces and hyphens keep the number on one line.
+      : `Мы получили заявку и ответим по телефону ${data.phone.replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}.`);
     return;
   }
+  if (rejectRequestField(error, data)) return;
   showRequestResult('failed', error === 'rate_limited'
     ? 'С вашего адреса пришло несколько заявок подряд, и сервер временно не принимает новые. Попробуйте через десять минут или отправьте заявку письмом.'
     : 'Заявка не дошла до мастерской. Введённые данные сохранены: вернитесь к заявке и попробуйте ещё раз или отправьте её письмом.', data);
@@ -197,28 +395,51 @@ async function copyRequestText() {
 
 intent.addEventListener('change', () => {
   requestTitle.textContent = titles[intent.value];
+  updateNotesHint();
 });
 
 form.addEventListener('change', event => {
   if (event.target.name === 'contact-method') updateContactField();
 });
 
+// A field with a complaint is checked again on every change, so the complaint goes as soon as the value is right.
 form.addEventListener('input', event => {
-  if (event.target === phone) phone.setCustomValidity('');
+  const field = requestFieldOf(event.target);
+  if (event.target === notes) updateNotesCount();
+  if (!field?.error) return;
+  field.fromServer = false;
+  setRequestError(field, field.check());
+});
+
+// A message that appears under a field moves everything below it. When the field is left
+// by pressing something in the dialog, the check waits until that click has landed.
+request.addEventListener('pointerdown', () => {
+  requestPressed = true;
+}, true);
+['pointerup', 'pointercancel'].forEach(type => window.addEventListener(type, () => {
+  requestPressed = false;
+  setTimeout(() => {
+    if (requestLeft && request.open && !requestSending) leaveRequestField(requestLeft);
+    requestLeft = null;
+  });
+}, true));
+
+form.addEventListener('focusout', event => {
+  const field = requestFieldOf(event.target);
+  if (!field) return;
+  if (requestPressed) requestLeft = field;
+  else leaveRequestField(field);
 });
 
 form.addEventListener('submit', event => {
   event.preventDefault();
   if (requestSending) return;
-  if (!consent.checked) {
-    consent.reportValidity();
-    return;
-  }
-  const contact = phone.disabled ? email : phone;
-  const value = contact.value.trim();
-  if (contact === phone && (!/^\+?[\d ().-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, '')))) {
-    phone.setCustomValidity('Введите номер телефона с кодом города или страны.');
-    phone.reportValidity();
+  requestLeft = null;
+  const wrong = checkRequest();
+  if (wrong.length) {
+    // The first field is read out when the focus lands on it; the rest are only counted.
+    requestAnnounce.textContent = wrong.length > 1 ? `Заявка не отправлена. Полей, которые нужно исправить: ${wrong.length}.` : '';
+    wrong[0].input.focus();
     return;
   }
   const data = requestData();
