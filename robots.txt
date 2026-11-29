@@ -1,4 +1,7 @@
 User-agent: *
-Disallow: /workroom.html
+Allow: /
+
+# workroom.html is kept out of search by the "noindex" tag inside the page.
+# It is not blocked here on purpose: a search engine that may not open a page never sees that tag.
 
 Sitemap: https://rogatnev.art/sitemap.xml
