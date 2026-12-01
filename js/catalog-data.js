@@ -599,6 +599,14 @@ const catalogData = {
           "interior": "images/series/tikhiy-natyurmort/room.jpg"
         },
         {
+          "id": "still-jug-pears-olive",
+          "title": "Кувшин и груши · Оливковый свет",
+          "details": "Эскиз для заказа",
+          "madeToOrder": true,
+          "image": "images/series/tikhiy-natyurmort/jug-pears-olive.png",
+          "interior": "images/series/tikhiy-natyurmort/jug-pears-olive-room.png"
+        },
+        {
           "id": "still-pear",
           "title": "Груша в чаше",
           "details": "Эскиз",
