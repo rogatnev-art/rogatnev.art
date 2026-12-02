@@ -14,7 +14,7 @@ AddType application/manifest+json .webmanifest
 # Always use the secure address. Rewriting needs symlink handling switched on, or the server answers 403.
 Options +SymLinksIfOwnerMatch
 RewriteEngine On
-RewriteCond %{HTTPS} !=on
+RewriteCond %{SERVER_PORT} !=443
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
