@@ -85,7 +85,7 @@ jpegtran -copy none -optimize -progressive -outfile out.jpg in.jpg
 tools/make-webp.sh
 ```
 
-Без этих копий сайт тоже работает: браузер просто возьмёт исходный JPEG.
+Без этих копий сайт тоже работает: браузер просто возьмёт исходную фотографию, JPEG или PNG.
 
 ## Форма заявки
 

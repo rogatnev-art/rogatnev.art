@@ -49,11 +49,12 @@ function stagedArtwork(work) {
   </span>`;
 }
 
-// Small WebP copies (name-480.webp, name-960.webp) load first when they exist next to the JPEG.
-// A photo without them still shows: the failed request falls back to the JPEG itself.
+// Small WebP copies (name-480.webp, name-960.webp) load first when they exist next to the JPEG or PNG.
+// A photo without them still shows: the failed request falls back to the photo itself.
 function catalogImage(src, alt) {
-  const light = /\.jpe?g$/i.test(src)
-    ? ` srcset="${src.replace(/\.jpe?g$/i, '-480.webp')} 480w, ${src.replace(/\.jpe?g$/i, '-960.webp')} 960w" sizes="auto, (max-width: 860px) 50vw, 33vw" onerror="this.onerror=null;this.removeAttribute('srcset')"`
+  const photo = /\.(jpe?g|png)$/i;
+  const light = photo.test(src)
+    ? ` srcset="${src.replace(photo, '-480.webp')} 480w, ${src.replace(photo, '-960.webp')} 960w" sizes="auto, (max-width: 860px) 50vw, 33vw" onerror="this.onerror=null;this.removeAttribute('srcset')"`
     : '';
   return `<img src="${src}" alt="${escapeHtml(alt)}" loading="lazy"${light}>`;
 }
